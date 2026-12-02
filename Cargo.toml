@@ -80,6 +80,8 @@ members = [
     "boards/configurations/qemu_rv64_virt/qemu_rv64_virt-test-ci",
     "boards/configurations/qemu_rv64_virt/qemu_rv64_virt-kmiri",
     "boards/configurations/qemu_rv64_virt/qemu_rv64_virt-test-ci-kmiri",
+    "boards/configurations/qemu_rv64_virt/qemu_rv64_virt-test-kernel-kmiri",
+    "boards/configurations/qemu_rv64_virt/qemu_rv64_virt-test-kernel-kmiri/capsules",
     "boards/tutorials/nrf52840dk-root-of-trust-tutorial",
     "boards/tutorials/nrf52840dk-dynamic-apps-and-policies",
     "boards/tutorials/nrf52840dk-hotp-tutorial",

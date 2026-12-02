@@ -592,6 +592,13 @@ name = "kmiri"
 version = "0.2.4-dev"
 
 [[package]]
+name = "kmiri-test-capsules"
+version = "0.2.4-dev"
+dependencies = [
+ "kernel",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.176"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1535,6 +1542,21 @@ dependencies = [
  "qemu_rv64_virt_chip",
  "rv64i",
  "sifive",
+ "tock_build_scripts",
+]
+
+[[package]]
+name = "qemu_rv64_virt-test-kernel-kmiri"
+version = "0.2.4-dev"
+dependencies = [
+ "capsules-core",
+ "capsules-extra",
+ "capsules-system",
+ "components",
+ "kernel",
+ "kmiri",
+ "kmiri-test-capsules",
+ "qemu_rv64_virt",
  "tock_build_scripts",
 ]
 
