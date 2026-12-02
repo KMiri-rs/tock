@@ -146,7 +146,8 @@ impl<R: RegisterLongName, const V: usize> ReadWriteRiscvCsr<usize, R, V> {
     /// out(reg) <return value>`.
     #[cfg(all(
         any(target_arch = "riscv32", target_arch = "riscv64"),
-        target_os = "none"
+        target_os = "none",
+        not(miri)
     ))]
     #[inline]
     pub fn atomic_replace(&self, val_to_set: usize) -> usize {
@@ -183,6 +184,16 @@ impl<R: RegisterLongName, const V: usize> ReadWriteRiscvCsr<usize, R, V> {
         unimplemented!("RISC-V CSR {} Atomic Read/Write", V)
     }
 
+    /// Atomically swap the contents of a CSR, under KMiri.
+    #[cfg(all(
+        any(target_arch = "riscv32", target_arch = "riscv64"),
+        target_os = "none",
+        miri
+    ))]
+    pub fn atomic_replace(&self, val_to_set: usize) -> usize {
+        kmiri::csr_replace(V, val_to_set)
+    }
+
     /// Atomically read a CSR and set bits specified in a bitmask
     ///
     /// This method corresponds to the RISC-V `CSRRS rd, csr, rs1`
@@ -190,7 +201,8 @@ impl<R: RegisterLongName, const V: usize> ReadWriteRiscvCsr<usize, R, V> {
     /// <return value>`.
     #[cfg(all(
         any(target_arch = "riscv32", target_arch = "riscv64"),
-        target_os = "none"
+        target_os = "none",
+        not(miri)
     ))]
     #[inline]
     pub fn read_and_set_bits(&self, bitmask: usize) -> usize {
@@ -227,6 +239,16 @@ impl<R: RegisterLongName, const V: usize> ReadWriteRiscvCsr<usize, R, V> {
         )
     }
 
+    /// Atomically read a CSR and set bits specified in a bitmask, under KMiri.
+    #[cfg(all(
+        any(target_arch = "riscv32", target_arch = "riscv64"),
+        target_os = "none",
+        miri
+    ))]
+    pub fn read_and_set_bits(&self, bitmask: usize) -> usize {
+        kmiri::csr_set_bits(V, bitmask)
+    }
+
     /// Atomically read a CSR and clear bits specified in a bitmask
     ///
     /// This method corresponds to the RISC-V `CSRRC rd, csr, rs1`
@@ -234,7 +256,8 @@ impl<R: RegisterLongName, const V: usize> ReadWriteRiscvCsr<usize, R, V> {
     /// <return value>`.
     #[cfg(all(
         any(target_arch = "riscv32", target_arch = "riscv64"),
-        target_os = "none"
+        target_os = "none",
+        not(miri)
     ))]
     #[inline]
     pub fn read_and_clear_bits(&self, bitmask: usize) -> usize {
@@ -271,6 +294,16 @@ impl<R: RegisterLongName, const V: usize> ReadWriteRiscvCsr<usize, R, V> {
         )
     }
 
+    /// Atomically read a CSR and clear bits specified in a bitmask, under KMiri.
+    #[cfg(all(
+        any(target_arch = "riscv32", target_arch = "riscv64"),
+        target_os = "none",
+        miri
+    ))]
+    pub fn read_and_clear_bits(&self, bitmask: usize) -> usize {
+        kmiri::csr_clear_bits(V, bitmask)
+    }
+
     /// Atomically read field and set all bits to 1
     ///
     /// This method corresponds to the RISC-V `CSRRS rd, csr, rs1`
@@ -302,7 +335,8 @@ impl<R: RegisterLongName, const V: usize> Readable for ReadWriteRiscvCsr<usize, 
 
     #[cfg(all(
         any(target_arch = "riscv32", target_arch = "riscv64"),
-        target_os = "none"
+        target_os = "none",
+        not(miri)
     ))]
     #[inline]
     fn get(&self) -> usize {
@@ -322,6 +356,15 @@ impl<R: RegisterLongName, const V: usize> Readable for ReadWriteRiscvCsr<usize, 
     fn get(&self) -> usize {
         unimplemented!("reading RISC-V CSR {}", V)
     }
+
+    #[cfg(all(
+        any(target_arch = "riscv32", target_arch = "riscv64"),
+        target_os = "none",
+        miri
+    ))]
+    fn get(&self) -> usize {
+        kmiri::csr_read(V)
+    }
 }
 
 impl<R: RegisterLongName, const V: usize> Writeable for ReadWriteRiscvCsr<usize, R, V> {
@@ -330,7 +373,8 @@ impl<R: RegisterLongName, const V: usize> Writeable for ReadWriteRiscvCsr<usize,
 
     #[cfg(all(
         any(target_arch = "riscv32", target_arch = "riscv64"),
-        target_os = "none"
+        target_os = "none",
+        not(miri)
     ))]
     #[inline]
     fn set(&self, val_to_set: usize) {
@@ -346,5 +390,14 @@ impl<R: RegisterLongName, const V: usize> Writeable for ReadWriteRiscvCsr<usize,
     )))]
     fn set(&self, _val_to_set: usize) {
         unimplemented!("writing RISC-V CSR {}", V)
+    }
+
+    #[cfg(all(
+        any(target_arch = "riscv32", target_arch = "riscv64"),
+        target_os = "none",
+        miri
+    ))]
+    fn set(&self, val_to_set: usize) {
+        kmiri::csr_write(V, val_to_set)
     }
 }

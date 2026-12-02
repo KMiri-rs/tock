@@ -357,13 +357,14 @@ impl<I: InterruptController> kernel::syscall::UserspaceKernelBoundary for SysCal
         Ok(())
     }
 
-    #[cfg(riscv_bare_metal)]
+    #[cfg(any(riscv_bare_metal, riscv_kmiri))]
     unsafe fn switch_to_process(
         &self,
         _accessible_memory_start: *const u8,
         _app_brk: *const u8,
         state: &mut RiscvStoredState,
     ) -> (ContextSwitchReason, Option<*const u8>) {
+        #[cfg(riscv_bare_metal)]
         use core::arch::asm;
         // We need to ensure that the compiler does not reorder
         // kernel memory writes to after the userspace context switch
@@ -375,6 +376,7 @@ impl<I: InterruptController> kernel::syscall::UserspaceKernelBoundary for SysCal
         // is not set, hence the compiler has to assume the assembly
         // will issue arbitrary memory accesses (acting as a compiler
         // fence).
+        #[cfg(riscv_bare_metal)]
         asm!(
             "
     // Before switching to the app we need to save some kernel registers
@@ -772,6 +774,19 @@ impl<I: InterruptController> kernel::syscall::UserspaceKernelBoundary for SysCal
             XLEN_LOG2 = const crate::XLEN_LOG2,
         );
 
+        // Under KMiri, which does not execute process code, a stand-in plays
+        // the process until it traps; it leaves what the trap handler above
+        // would have stored in `state`.
+        #[cfg(riscv_kmiri)]
+        {
+            state.mcause = kmiri::run_process(
+                _accessible_memory_start,
+                _app_brk,
+                &mut state.regs,
+                &mut state.pc,
+            );
+        }
+
         use tock_registers_v0::LocalRegisterCopy;
         let mut cause = LocalRegisterCopy::<usize, mcause::mcause::Register>::new(state.mcause);
         cause.modify(mcause::mcause::reason.val(I::exccode(state.mcause)));
@@ -815,7 +830,7 @@ impl<I: InterruptController> kernel::syscall::UserspaceKernelBoundary for SysCal
     }
 
     // Mock implementation for tests on Travis-CI.
-    #[cfg(not(riscv_bare_metal))]
+    #[cfg(all(not(riscv_bare_metal), not(riscv_kmiri)))]
     unsafe fn switch_to_process(
         &self,
         _accessible_memory_start: *const u8,

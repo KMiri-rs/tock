@@ -588,6 +588,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "kmiri"
+version = "0.2.4-dev"
+
+[[package]]
 name = "libc"
 version = "0.2.176"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1486,6 +1490,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "qemu_rv64_virt-kmiri"
+version = "0.2.4-dev"
+dependencies = [
+ "capsules-core",
+ "capsules-extra",
+ "capsules-system",
+ "components",
+ "kernel",
+ "kmiri",
+ "qemu_rv64_virt",
+ "qemu_rv64_virt_chip",
+ "rv64i",
+ "tock_build_scripts",
+]
+
+[[package]]
 name = "qemu_rv64_virt-test-ci"
 version = "0.2.4-dev"
 dependencies = [
@@ -1639,6 +1659,7 @@ name = "riscv"
 version = "0.2.4-dev"
 dependencies = [
  "kernel",
+ "kmiri",
  "riscv-csr",
  "tock-registers 0.11.0",
 ]
@@ -1647,6 +1668,7 @@ dependencies = [
 name = "riscv-csr"
 version = "0.1.0"
 dependencies = [
+ "kmiri",
  "tock-registers 0.11.0",
 ]
 

@@ -21,5 +21,9 @@ travis-ci = { repository = "tock/tock", branch = "master" }
 [dependencies]
 tock-registers-v0.workspace = true
 
+# KMiri (Miri on the bare-metal target) stands in for the assembly.
+[target.'cfg(all(target_os = "none", miri))'.dependencies]
+kmiri = { path = "../../arch/kmiri" }
+
 [lints]
 workspace = true

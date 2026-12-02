@@ -74,11 +74,24 @@ fn main() {
     let os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
     println!("cargo::rerun-if-env-changed=CARGO_CFG_TARGET_ARCH");
     println!("cargo::rerun-if-env-changed=CARGO_CFG_TARGET_OS");
+    // KMiri interprets the bare-metal kernel and cannot execute inline
+    // assembly. Under it the bare-metal assembly is left out and the `kmiri`
+    // crate (`arch/kmiri`) stands in for the instructions. Miri on a host
+    // target (`cargo miri test`) still gets the host mocks.
+    let miri = std::env::var_os("CARGO_CFG_MIRI").is_some();
+    println!("cargo::rerun-if-env-changed=CARGO_CFG_MIRI");
+    let bare_metal = (arch == "riscv32" || arch == "riscv64") && os == "none";
 
     // `riscv_bare_metal`
     println!("cargo::rustc-check-cfg=cfg(riscv_bare_metal)");
-    if (arch == "riscv32" || arch == "riscv64") && os == "none" {
+    if bare_metal && !miri {
         println!("cargo::rustc-cfg=riscv_bare_metal");
+    }
+
+    // `riscv_kmiri`: the bare-metal target, interpreted by KMiri.
+    println!("cargo::rustc-check-cfg=cfg(riscv_kmiri)");
+    if bare_metal && miri {
+        println!("cargo::rustc-cfg=riscv_kmiri");
     }
 
     // `riscv`

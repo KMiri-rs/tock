@@ -13,6 +13,10 @@ kernel = { path = "../../kernel" }
 riscv-csr = { path = "../../libraries/riscv-csr" }
 tock-registers-v0 = { features = ["register_types"], workspace = true }
 
+# KMiri (Miri on the bare-metal target) stands in for the assembly.
+[target.'cfg(all(target_os = "none", miri))'.dependencies]
+kmiri = { path = "../kmiri" }
+
 
 [lints]
 workspace = true

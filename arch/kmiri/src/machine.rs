@@ -1,0 +1,354 @@
+// Licensed under the Apache License, Version 2.0 or the MIT License.
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// Copyright Tock Contributors 2026.
+
+//! See the crate documentation.
+
+use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+// CSR numbers (RISC-V privileged specification).
+const MSTATUS: usize = 0x300;
+const MIE: usize = 0x304;
+const MTVEC: usize = 0x305;
+const MSCRATCH: usize = 0x340;
+const MCAUSE: usize = 0x342;
+const MIP: usize = 0x344;
+
+unsafe extern "Rust" {
+    fn kern_miri_irq_is_enabled() -> bool;
+    fn kern_miri_irq_enable();
+    fn kern_miri_irq_disable();
+    fn kern_miri_irq_source_set_enabled(vector: u8, enabled: bool);
+    fn kern_miri_irq_source_is_pending(vector: u8) -> bool;
+    fn kern_miri_register_irq_entry(entry: extern "Rust" fn(u8));
+    fn kern_miri_wait_for_interrupt();
+    fn kern_miri_current_cpu() -> usize;
+}
+
+unsafe extern "C" {
+    fn kern_miri_semihosting(op: usize, param: *const usize) -> usize;
+}
+
+unsafe extern "C" {
+    /// The chip's handler for traps taken in kernel mode, which the trap entry
+    /// assembly calls.
+    fn start_trap_rust_from_kernel();
+
+    /// The chip's per-hart "in a trap handler" flags. The chips that KMiri
+    /// runs have one hart.
+    static mut _trap_handler_active: [usize; 1];
+}
+
+const MSTATUS_MIE: usize = 1 << 3;
+const MSTATUS_MPIE: usize = 1 << 7;
+const MSTATUS_MPP_MACHINE: usize = 0b11 << 11;
+const MCAUSE_INTERRUPT: usize = 1 << (usize::BITS - 1);
+/// The `mcause` codes of the machine software, timer and external interrupts,
+/// which are also their bit positions in `mie` and `mip` and their KMiri
+/// interrupt vectors.
+const INTERRUPTS: [u8; 3] = [3, 7, 11];
+
+static CSRS: [AtomicUsize; 4096] = [const { AtomicUsize::new(0) }; 4096];
+
+static TRAP_ENTRY_REGISTERED: AtomicBool = AtomicBool::new(false);
+
+/// The value of `csr`; `mie_flag` is the KMiri CPU's interrupt flag.
+fn load(csr: usize, mie_flag: bool) -> usize {
+    let stored = CSRS[csr].load(Ordering::Relaxed);
+    match csr {
+        MSTATUS => (stored & !MSTATUS_MIE) | if mie_flag { MSTATUS_MIE } else { 0 },
+        MIP => {
+            let mut value = stored;
+            for bit in INTERRUPTS {
+                value &= !(1 << bit);
+                if unsafe { kern_miri_irq_source_is_pending(bit) } {
+                    value |= 1 << bit;
+                }
+            }
+            value
+        }
+        _ => stored,
+    }
+}
+
+/// Writes `value` to `csr` and returns what the interrupt flag becomes.
+fn store(csr: usize, value: usize, mie_flag: bool) -> bool {
+    match csr {
+        MSTATUS => {
+            CSRS[csr].store(value & !MSTATUS_MIE, Ordering::Relaxed);
+            value & MSTATUS_MIE != 0
+        }
+        MIE => {
+            let old = CSRS[csr].swap(value, Ordering::Relaxed);
+            for bit in INTERRUPTS {
+                if (old ^ value) & (1 << bit) != 0 {
+                    unsafe { kern_miri_irq_source_set_enabled(bit, value & (1 << bit) != 0) };
+                }
+            }
+            mie_flag
+        }
+        MIP => {
+            // The three interrupt bits are read-only in machine mode.
+            let mask = INTERRUPTS.iter().fold(0, |mask, bit| mask | (1 << bit));
+            CSRS[csr].store(value & !mask, Ordering::Relaxed);
+            mie_flag
+        }
+        MTVEC => {
+            CSRS[csr].store(value, Ordering::Relaxed);
+            // From now on a trap has somewhere to go.
+            if !TRAP_ENTRY_REGISTERED.swap(true, Ordering::Relaxed) {
+                unsafe { kern_miri_register_irq_entry(trap_entry) };
+            }
+            mie_flag
+        }
+        _ => {
+            CSRS[csr].store(value, Ordering::Relaxed);
+            mie_flag
+        }
+    }
+}
+
+/// One CSR instruction: replaces the value of `csr` by `f` of it and returns
+/// the old value. An instruction is atomic with respect to interrupts, so the
+/// KMiri CPU's interrupts are off while the steps are done.
+fn update(csr: usize, f: impl FnOnce(usize) -> usize) -> usize {
+    unsafe {
+        let mie_flag = kern_miri_irq_is_enabled();
+        kern_miri_irq_disable();
+        let old = load(csr, mie_flag);
+        if store(csr, f(old), mie_flag) {
+            kern_miri_irq_enable();
+        }
+        old
+    }
+}
+
+/// `csrr`
+pub fn csr_read(csr: usize) -> usize {
+    update(csr, |old| old)
+}
+
+/// `csrw`
+pub fn csr_write(csr: usize, value: usize) {
+    update(csr, |_| value);
+}
+
+/// `csrrw`
+pub fn csr_replace(csr: usize, value: usize) -> usize {
+    update(csr, |_| value)
+}
+
+/// `csrrs`
+pub fn csr_set_bits(csr: usize, mask: usize) -> usize {
+    update(csr, |old| old | mask)
+}
+
+/// `csrrc`
+pub fn csr_clear_bits(csr: usize, mask: usize) -> usize {
+    update(csr, |old| old & !mask)
+}
+
+/// Puts the CSR file in its reset state. The board's KMiri entry point calls
+/// this before `main`, where the hardware would have come out of reset and
+/// `initialize_ram_jump_to_main` would have run. (KMiri gives the statics
+/// their initial values itself.)
+///
+/// # Safety
+///
+/// Must be called once, before any other code of the kernel runs.
+pub unsafe fn reset() {
+    unsafe {
+        // `mstatus.MIE` = 0 and `mie` = 0.
+        kern_miri_irq_disable();
+        for bit in INTERRUPTS {
+            kern_miri_irq_source_set_enabled(bit, false);
+        }
+    }
+    // What `initialize_ram_jump_to_main` does besides setting up memory.
+    CSRS[MSCRATCH].store(0, Ordering::Relaxed);
+}
+
+/// `wfi`: waits until an interrupt is pending and unmasked in `mie`, whether
+/// or not `mstatus.MIE` is set.
+pub fn wait_for_interrupt() {
+    unsafe { kern_miri_wait_for_interrupt() }
+}
+
+/// The semihosting trap: operation `command` with the parameter `arg0`.
+///
+/// The only operation the kernel uses is `SYS_EXIT` (0x18) with an exit status
+/// as its parameter, to leave the emulator after a panic. KMiri's host takes
+/// the 64-bit form of that operation, a pointer to the words "reason" and
+/// "status"; the reason given here is `ADP_Stopped_ApplicationExit`.
+pub fn semihost_command(command: usize, arg0: usize, _arg1: usize) -> usize {
+    const SYS_EXIT: usize = 0x18;
+    const ADP_STOPPED_APPLICATION_EXIT: usize = 0x20026;
+    if command == SYS_EXIT {
+        let block = [ADP_STOPPED_APPLICATION_EXIT, arg0];
+        unsafe { kern_miri_semihosting(SYS_EXIT, block.as_ptr()) }
+    } else {
+        unsafe { kern_miri_semihosting(command, core::ptr::with_exposed_provenance(arg0)) }
+    }
+}
+
+/// The hart ID and the hart's "in a trap handler" flag, which
+/// `RiscvThreadIdProvider` reads with assembly.
+pub fn hart_and_trap_handler_active() -> (usize, usize) {
+    unsafe {
+        let hartid = kern_miri_current_cpu();
+        let flags = (&raw const _trap_handler_active).cast::<usize>();
+        (hartid, flags.add(hartid).read())
+    }
+}
+
+/// An interrupt is taken while the kernel runs. KMiri calls this on the
+/// interrupted context with its interrupt flag already cleared; when this
+/// returns, the interrupted code goes on.
+extern "Rust" fn trap_entry(vector: u8) {
+    // What the hardware does: `mstatus.MPIE` takes the old `MIE` (1, or the
+    // interrupt would not have been taken), `MIE` is cleared (KMiri did it),
+    // `MPP` is machine mode and `mcause` names the interrupt.
+    let status = CSRS[MSTATUS].load(Ordering::Relaxed);
+    CSRS[MSTATUS].store(
+        status | MSTATUS_MPIE | MSTATUS_MPP_MACHINE,
+        Ordering::Relaxed,
+    );
+    CSRS[MCAUSE].store(MCAUSE_INTERRUPT | usize::from(vector), Ordering::Relaxed);
+
+    // What `start_trap` does: `mscratch` is 0 while the kernel runs, and then
+    // the trap is the kernel's.
+    assert!(
+        CSRS[MSCRATCH].load(Ordering::Relaxed) == 0,
+        "KMiri: an interrupt taken while mscratch holds a process's state; under KMiri \
+         processes run only inside `run_process`, with KMiri's interrupts off"
+    );
+    unsafe {
+        let hartid = kern_miri_current_cpu();
+        let flag = (&raw mut _trap_handler_active).cast::<usize>().add(hartid);
+        flag.write(1);
+        start_trap_rust_from_kernel();
+        flag.write(0);
+    }
+
+    // What `mret` does: `MIE` takes `MPIE`, `MPIE` is set, and `MPP` becomes
+    // user mode, the least privileged mode the hart supports.
+    let status = CSRS[MSTATUS].load(Ordering::Relaxed);
+    CSRS[MSTATUS].store(
+        (status | MSTATUS_MPIE) & !MSTATUS_MPP_MACHINE,
+        Ordering::Relaxed,
+    );
+    if status & MSTATUS_MPIE != 0 {
+        unsafe { kern_miri_irq_enable() };
+    }
+}
+
+unsafe extern "C" {
+    /// The chip's handler for an interrupt taken while a process runs.
+    fn _disable_interrupt_trap_rust_from_app(mcause: usize);
+}
+
+/// A process's registers, and the bounds of its memory, as its stand-in sees
+/// them.
+pub struct ProcessContext<'a> {
+    /// `regs[n - 1]` is register `xn`.
+    pub regs: &'a mut [usize; 31],
+    /// The address the process resumes at.
+    pub pc: &'a mut usize,
+    /// The start of the memory the process may access.
+    pub accessible_memory_start: usize,
+    /// The process's break.
+    pub app_brk: usize,
+}
+
+impl ProcessContext<'_> {
+    /// Argument register `an` (`a0`..`a7`).
+    pub fn a(&self, n: usize) -> usize {
+        self.regs[9 + n]
+    }
+
+    /// Sets argument register `an` (`a0`..`a7`).
+    pub fn set_a(&mut self, n: usize, value: usize) {
+        self.regs[9 + n] = value;
+    }
+}
+
+/// How a process stand-in stops running.
+pub enum ProcessTrap {
+    /// The process executed `ecall`.
+    EnvCall,
+    /// The process raised the exception with this code (`mcause`).
+    Exception(usize),
+}
+
+/// Plays a process: runs it from its saved context until it traps.
+pub type ProcessStandIn = fn(&mut ProcessContext) -> ProcessTrap;
+
+static PROCESS_STAND_IN: core::sync::atomic::AtomicPtr<()> =
+    core::sync::atomic::AtomicPtr::new(core::ptr::null_mut());
+
+/// Sets the code that plays the processes. KMiri does not execute process
+/// machine code; the board's test configuration provides what the processes
+/// do at the system call boundary.
+pub fn set_process_stand_in(stand_in: ProcessStandIn) {
+    PROCESS_STAND_IN.store(stand_in as *mut (), Ordering::Relaxed);
+}
+
+/// What happens on the hardware between `mret` into a process and the trap
+/// that ends its run; returns the trap's `mcause`.
+///
+/// In user mode the hart takes a machine interrupt that `mie` enables as soon
+/// as it is pending, whatever `mstatus.MIE` says. The trap handler then has
+/// the chip disable that interrupt, as `_start_app_trap` does. Otherwise the
+/// stand-in runs the process.
+pub fn run_process(
+    accessible_memory_start: *const u8,
+    app_brk: *const u8,
+    regs: &mut [usize; 31],
+    pc: &mut usize,
+) -> usize {
+    // Highest priority first: external, software, timer.
+    let enabled = CSRS[MIE].load(Ordering::Relaxed);
+    for bit in [11u8, 3, 7] {
+        if enabled & (1 << bit) != 0 && unsafe { kern_miri_irq_source_is_pending(bit) } {
+            let mcause = MCAUSE_INTERRUPT | usize::from(bit);
+            CSRS[MCAUSE].store(mcause, Ordering::Relaxed);
+            unsafe {
+                let hartid = kern_miri_current_cpu();
+                let flag = (&raw mut _trap_handler_active).cast::<usize>().add(hartid);
+                flag.write(1);
+                _disable_interrupt_trap_rust_from_app(mcause);
+                flag.write(0);
+            }
+            return mcause;
+        }
+    }
+
+    let stand_in = PROCESS_STAND_IN.load(Ordering::Relaxed);
+    assert!(
+        !stand_in.is_null(),
+        "KMiri: a process runs, but no process stand-in is set"
+    );
+    // SAFETY: only `set_process_stand_in` stores here, and it stores a `ProcessStandIn`.
+    let stand_in: ProcessStandIn = unsafe { core::mem::transmute(stand_in) };
+    let mut context = ProcessContext {
+        regs,
+        pc,
+        accessible_memory_start: accessible_memory_start as usize,
+        app_brk: app_brk as usize,
+    };
+    // The stand-in's steps are the process's instructions up to its trap; an
+    // interrupt that becomes pending meanwhile is taken at the next switch.
+    let mie_flag = unsafe { kern_miri_irq_is_enabled() };
+    unsafe { kern_miri_irq_disable() };
+    let trap = stand_in(&mut context);
+    if mie_flag {
+        unsafe { kern_miri_irq_enable() };
+    }
+    let mcause = match trap {
+        // `ecall` from user mode.
+        ProcessTrap::EnvCall => 8,
+        ProcessTrap::Exception(code) => code,
+    };
+    CSRS[MCAUSE].store(mcause, Ordering::Relaxed);
+    mcause
+}
