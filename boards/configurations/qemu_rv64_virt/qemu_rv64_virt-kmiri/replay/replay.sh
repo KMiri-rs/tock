@@ -12,13 +12,15 @@
 #
 # The KMiri output goes to NAME.kmiri.out and NAME.kmiri.err in the current
 # directory, NAME being the recording's file name.
-# Environment: MIRIFLAGS_EXTRA (more Miri flags, e.g. -Zmiri-tree-borrows).
+# Environment: MIRIFLAGS_EXTRA (more Miri flags, e.g. -Zmiri-tree-borrows),
+# KMIRI_BOARD (the board configured for KMiri, default the one this script
+# is in).
 
 set -uo pipefail
 
 [ $# -ge 2 ] || { echo "usage: $0 APP_TBF RECORDING [NATIVE_LOG]" >&2; exit 2; }
 APP=$(realpath "$1") REC=$(realpath "$2") NATIVE=${3:-}
-BOARD=$(cd "$(dirname "$0")/.." && pwd)
+BOARD=$(cd "${KMIRI_BOARD:-$(dirname "$0")/..}" && pwd)
 OUT=$PWD/$(basename "$REC").kmiri
 
 # The board's machine, with the process image and the recording loaded.
