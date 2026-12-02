@@ -103,10 +103,12 @@ base_addr = 0x80100000
 size = 0x100000
 align = 0x1
 
-# Application memory (`_sappmem.._eappmem`).
-[[kalloc]]
+# Application memory (`_sappmem.._eappmem`). The kernel carves process
+# memory from it, and from the top of each process's memory the grant
+# pointers, the upcall queue, the process struct and the grants; it reports
+# each of those blocks (`kernel/src/object_notify.rs`).
+[[pool]]
 name = "AppMem"
 base_addr = 0x8021bc90
 size = 0x1e4370
-align = 0x1
 

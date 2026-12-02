@@ -105,12 +105,14 @@ base_addr = 0x80100000
 size = 0x100000
 align = 0x1
 
-# Application memory (`_sappmem.._eappmem`).
-[[kalloc]]
+# Application memory (`_sappmem.._eappmem`). The kernel carves process
+# memory from it, and from the top of each process's memory the grant
+# pointers, the upcall queue, the process struct and the grants; it reports
+# each of those blocks (`kernel/src/object_notify.rs`).
+[[pool]]
 name = "AppMem"
 base_addr = 0x8021bd1c
 size = 0x1e42e4
-align = 0x1
 
 # A recording of a process run on the hardware, replayed by the process
 # stand-in (`kmiri::replay`); empty unless a `file` is given. Not a device of

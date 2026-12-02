@@ -187,6 +187,7 @@ pub mod utilities;
 mod config;
 mod kernel;
 mod memop;
+mod object_notify;
 mod process_array;
 mod process_binary;
 mod process_loading;

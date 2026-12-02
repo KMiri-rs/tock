@@ -61,11 +61,20 @@ enum Case {
     HookAlloc64,
     /// The context switch callback only looks; the process calls `DriverB`.
     HookControl,
+    /// The process calls `DriverB`; then the board reads the byte just below
+    /// the start of its grant, which no block of the process holds.
+    InjectGrantOverrun,
+    /// The process calls `DriverB`; then the board terminates the process and
+    /// reads the grant through the pointer it took before.
+    InjectGrantAfterFree,
+    /// The process calls `DriverB`; then the board reads the first byte of the
+    /// grant.
+    InjectGrantControl,
 }
 
 /// The cases a program argument can name.
 #[allow(dead_code)]
-const CASES: [(&str, Case); 10] = [
+const CASES: [(&str, Case); 13] = [
     ("kernel-tests", Case::KernelTests),
     ("slice-uninit", Case::SliceUninit),
     ("slice-uninit-control", Case::SliceUninitControl),
@@ -76,6 +85,9 @@ const CASES: [(&str, Case); 10] = [
     ("hook-alloc-1", Case::HookAlloc1),
     ("hook-alloc-64", Case::HookAlloc64),
     ("hook-control", Case::HookControl),
+    ("inject-grant-overrun", Case::InjectGrantOverrun),
+    ("inject-grant-after-free", Case::InjectGrantAfterFree),
+    ("inject-grant-control", Case::InjectGrantControl),
 ];
 
 struct CaseCell(Cell<Case>);
@@ -83,6 +95,13 @@ struct CaseCell(Cell<Case>);
 // before `main`.
 unsafe impl Sync for CaseCell {}
 static CASE: CaseCell = CaseCell(Cell::new(Case::KernelTests));
+
+/// The kernel, for the stand-in.
+struct KernelCell(Cell<Option<&'static kernel::Kernel>>);
+// SAFETY: the board runs on one hart.
+unsafe impl Sync for KernelCell {}
+#[cfg_attr(not(miri), allow(dead_code))]
+static KERNEL: KernelCell = KernelCell(Cell::new(None));
 
 /// Starts the kernel tests one after another, as `nrf52840dk-test-kernel`
 /// does.
@@ -203,6 +222,7 @@ pub unsafe fn main() {
     let main_loop_capability = create_capability!(capabilities::MainLoopCapability);
 
     let (board_kernel, base_platform, chip) = qemu_rv64_virt_lib::start();
+    KERNEL.0.set(Some(board_kernel));
 
     let screen = base_platform.virtio_gpu_screen.map(|screen| {
         components::screen::ScreenComponent::new(
@@ -319,7 +339,10 @@ pub unsafe fn main() {
         | Case::GrantDefaultControl
         | Case::HookAlloc1
         | Case::HookAlloc64
-        | Case::HookControl => {}
+        | Case::HookControl
+        | Case::InjectGrantOverrun
+        | Case::InjectGrantAfterFree
+        | Case::InjectGrantControl => {}
     }
 
     debug!("Entering main loop.");
@@ -353,14 +376,62 @@ mod stand_in {
         ProcessTrap::EnvCall
     }
 
+    /// The board's own access to the grant of `DriverB`, for the inject
+    /// cases.
+    fn inject(case: Case) {
+        let Some(kernel) = super::KERNEL.0.get() else {
+            return;
+        };
+        let cap = kernel::create_capability!(kernel::capabilities::ProcessManagementCapability);
+        kernel.process_each_capability(&cap, |process| {
+            let Ok(num) = process.lookup_grant_from_driver_num(super::tc::DRIVER_B) else {
+                return;
+            };
+            let Ok(grant) = process.enter_grant(num) else {
+                return;
+            };
+            let grant = grant.as_ptr();
+            // SAFETY: the grant was entered just above.
+            unsafe { process.leave_grant(num) };
+            // SAFETY: none for the inject cases; the control reads the first
+            // byte of an allocated grant.
+            let byte = unsafe {
+                match case {
+                    Case::InjectGrantOverrun => grant.wrapping_sub(1).read(),
+                    Case::InjectGrantAfterFree => {
+                        process.terminate(None);
+                        grant.read()
+                    }
+                    _ => grant.read(),
+                }
+            };
+            kernel::debug!("inject: the board read {}", byte);
+        });
+    }
+
     pub fn run(p: &mut ProcessContext) -> ProcessTrap {
         let step = STEP.fetch_add(1, Ordering::Relaxed);
         match (CASE.0.get(), step) {
             (Case::GrantDefault | Case::GrantDefaultControl, 0) => {
                 syscall(p, COMMAND, [super::tc::DRIVER_A, 1, 0, 0])
             }
-            (Case::HookAlloc1 | Case::HookAlloc64 | Case::HookControl, 0) => {
-                syscall(p, COMMAND, [super::tc::DRIVER_B, 1, 0, 0])
+            (
+                Case::HookAlloc1
+                | Case::HookAlloc64
+                | Case::HookControl
+                | Case::InjectGrantOverrun
+                | Case::InjectGrantAfterFree
+                | Case::InjectGrantControl,
+                0,
+            ) => syscall(p, COMMAND, [super::tc::DRIVER_B, 1, 0, 0]),
+            (
+                case @ (Case::InjectGrantOverrun
+                | Case::InjectGrantAfterFree
+                | Case::InjectGrantControl),
+                1,
+            ) => {
+                inject(case);
+                syscall(p, YIELD, [1, 0, 0, 0])
             }
             _ => syscall(p, YIELD, [1, 0, 0, 0]),
         }
