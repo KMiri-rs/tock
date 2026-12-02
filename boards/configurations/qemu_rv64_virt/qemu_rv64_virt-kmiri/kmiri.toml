@@ -108,3 +108,12 @@ name = "AppMem"
 base_addr = 0x8021b680
 size = 0x1e4980
 align = 0x1
+
+# A recording of a process run on the hardware, replayed by the process
+# stand-in (`kmiri::replay`); empty unless a `file` is given. Not a device of
+# the board: the region lies outside its memory map.
+[[kalloc]]
+name = "Replay"
+base_addr = 0x84000000
+size = 0x400000
+align = 0x8

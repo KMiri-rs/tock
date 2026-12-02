@@ -10,8 +10,8 @@
 //! `arch/riscv` and `libraries/riscv-csr`, each with a non-assembly branch for
 //! host builds. Under KMiri (Miri on the bare-metal target) those places call
 //! this crate, and the rest of the kernel, the chip and the board run
-//! unchanged. Outside KMiri this crate is empty; Miri on a host target
-//! (`cargo miri test`) gets the host mocks as before.
+//! unchanged. Outside KMiri this crate holds only the PMP decision ([`pmp`]);
+//! Miri on a host target (`cargo miri test`) gets the host mocks as before.
 //!
 //! This crate keeps the machine-mode CSR file and does what the hardware and
 //! the trap entry assembly do when a trap is taken. Interrupts themselves,
@@ -27,7 +27,10 @@
 //! - `mip`: those three bits show whether the device raises the interrupt.
 //!   Writes to them are ignored.
 //! - `mcause`: set to the trap's cause when a trap is taken.
-//! - Every other CSR (`mtvec`, `mscratch`, `mepc`, `mtval`, PMP, `mseccfg`,
+//! - `pmpcfg*` and `pmpaddr*` (on RV64, address bits 55..2 only) read back
+//!   what was written. They decide which stores a process stand-in may make
+//!   ([`pmp`], [`ProcessContext::store`]).
+//! - Every other CSR (`mtvec`, `mscratch`, `mepc`, `mtval`, `mseccfg`,
 //!   counters) reads back what was written and has no effect on the kernel.
 //! - Processes: KMiri does not execute process machine code. Where the kernel
 //!   switches to a process, a stand-in set by the board plays the process up
@@ -35,7 +38,11 @@
 
 #![cfg_attr(not(test), no_std)]
 
+pub mod pmp;
+
 #[cfg(all(miri, target_os = "none"))]
 mod machine;
 #[cfg(all(miri, target_os = "none"))]
 pub use machine::*;
+#[cfg(all(miri, target_os = "none"))]
+pub mod replay;

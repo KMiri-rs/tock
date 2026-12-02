@@ -14,6 +14,11 @@ KMiri does not execute the machine code of processes. Where the kernel
 switches to a process, a stand-in set by the board plays the process up to
 its next trap.
 
+The `replay` module is such a stand-in: it plays a process from a recording
+of that process on QEMU. The `pmp` module decides, as the hardware does, which
+stores the kernel's PMP configuration lets a process make; it is also built
+for the host, where its unit tests run.
+
 Outside KMiri this crate is not used. See the crate documentation
 (`src/lib.rs`) for what is modelled, and
 `boards/configurations/qemu_rv64_virt/qemu_rv64_virt-kmiri` for a board
