@@ -329,6 +329,8 @@ const REPLAY_SIZE: usize = 0x40_0000;
 fn miri_start(_argc: isize, _argv: *const *const u8) -> isize {
     unsafe {
         kmiri::reset();
+        // QEMU's command line (the board's Makefile) gives the hart Smepmp.
+        kmiri::enable_smepmp();
         kmiri::set_process_stand_in(process_stand_in);
         // A recording of the process on the hardware, if `kmiri.toml` loads
         // one into the `Replay` region, replaces the stand-in above.

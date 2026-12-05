@@ -21,8 +21,9 @@
 //!
 //! Layout, little-endian: the magic `KMRPLAY2`, `ram_start: u64`,
 //! `ram_len: u64`, then the records, each `mcause: u64`, `mepc: u64`,
-//! `x1..x31: [u64; 31]`, `pmpcfg0, pmpcfg2: u64`, `pmpaddr0..15: [u64; 16]`,
-//! `ram: [u8; ram_len]`. The memory region the recording is loaded into is
+//! `x1..x31: [u64; 31]`, the `pmpcfg` CSRs the hart has (`pmpcfg0, pmpcfg2`
+//! on RV64, `pmpcfg0..3` on RV32) as `u64` each, `pmpaddr0..15: [u64; 16]`,
+//! `ram: [u8; ram_len]`. Registers narrower than 64 bits are zero-extended. The memory region the recording is loaded into is
 //! zero after it, so a record with `mcause` and `mepc` both 0 ends the
 //! recording. No trap of a process has them: `mcause` 0 is a misaligned
 //! instruction address, which harts with the C extension never take, and no
@@ -32,11 +33,25 @@ use crate::{ProcessContext, ProcessTrap, current_pmp, pmp};
 use core::sync::atomic::{AtomicPtr, AtomicUsize, Ordering};
 
 const MAGIC: &[u8; 8] = b"KMRPLAY2";
-/// `mcause`, `mepc`, `x1`..`x31`, `pmpcfg0`, `pmpcfg2`, `pmpaddr0`..`pmpaddr15`.
-const WORDS: usize = 2 + 31 + 18;
-const PMP_CSRS: [(&str, usize); 18] = [
+/// `mcause`, `mepc`, `x1`..`x31`, the `pmpcfg` CSRs, `pmpaddr0`..`pmpaddr15`.
+const WORDS: usize = 2 + 31 + PMP_CSRS.len();
+#[cfg(target_pointer_width = "64")]
+const PMPCFG_CSRS: usize = 2;
+#[cfg(target_pointer_width = "32")]
+const PMPCFG_CSRS: usize = 4;
+const PMP_CSRS: [(&str, usize); PMPCFG_CSRS + 16] = [
+    #[cfg(target_pointer_width = "64")]
     ("pmpcfg0", 0x3a0),
+    #[cfg(target_pointer_width = "64")]
     ("pmpcfg2", 0x3a2),
+    #[cfg(target_pointer_width = "32")]
+    ("pmpcfg0", 0x3a0),
+    #[cfg(target_pointer_width = "32")]
+    ("pmpcfg1", 0x3a1),
+    #[cfg(target_pointer_width = "32")]
+    ("pmpcfg2", 0x3a2),
+    #[cfg(target_pointer_width = "32")]
+    ("pmpcfg3", 0x3a3),
     ("pmpaddr0", 0x3b0),
     ("pmpaddr1", 0x3b1),
     ("pmpaddr2", 0x3b2),
@@ -55,7 +70,7 @@ const PMP_CSRS: [(&str, usize); 18] = [
     ("pmpaddr15", 0x3bf),
 ];
 const HEADER_LEN: usize = 24;
-const MCAUSE_INTERRUPT: u64 = 1 << 63;
+const MCAUSE_INTERRUPT: u64 = 1 << (usize::BITS - 1);
 const ENVCALL_FROM_U: u64 = 8;
 
 static RECORDING: AtomicPtr<u8> = AtomicPtr::new(core::ptr::null_mut());

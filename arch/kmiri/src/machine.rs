@@ -53,30 +53,40 @@ static CSRS: [AtomicUsize; 4096] = [const { AtomicUsize::new(0) }; 4096];
 
 const PMPCFG0: usize = 0x3a0;
 const PMPCFG2: usize = 0x3a2;
+const PMPCFG15: usize = 0x3af;
 const PMPADDR0: usize = 0x3b0;
 const PMPADDR63: usize = 0x3ef;
 const MSECCFG: usize = 0x747;
-const MSECCFG_MML: usize = 1 << 0;
+
+/// Whether the hart has the Smepmp extension (QEMU's `smepmp` CPU property).
+static SMEPMP: AtomicBool = AtomicBool::new(false);
+
+/// Gives the hart the Smepmp extension, as a board's QEMU command line does
+/// with `-global driver=riscv-cpu,property=smepmp,value=true`. The board's
+/// KMiri entry point calls this after [`reset`].
+pub fn enable_smepmp() {
+    SMEPMP.store(true, Ordering::Relaxed);
+}
 
 /// The PMP as the kernel configured it.
 pub fn current_pmp() -> Pmp {
+    // On RV32 each `pmpcfg` holds four entries and the odd ones exist.
+    let cfg = |csr: usize| CSRS[csr].load(Ordering::Relaxed) as u64;
+    #[cfg(target_pointer_width = "64")]
+    let pmpcfg = [cfg(PMPCFG0), cfg(PMPCFG2)];
+    #[cfg(target_pointer_width = "32")]
+    let pmpcfg = [
+        cfg(PMPCFG0) | cfg(PMPCFG0 + 1) << 32,
+        cfg(PMPCFG2) | cfg(PMPCFG2 + 1) << 32,
+    ];
     let mut pmp = Pmp {
-        pmpcfg: [PMPCFG0, PMPCFG2].map(|csr| CSRS[csr].load(Ordering::Relaxed) as u64),
+        pmpcfg,
+        mseccfg: CSRS[MSECCFG].load(Ordering::Relaxed) as u64,
         ..Pmp::default()
     };
     for (i, pmpaddr) in pmp.pmpaddr.iter_mut().enumerate() {
         *pmpaddr = CSRS[PMPADDR0 + i].load(Ordering::Relaxed) as u64;
     }
-    // Both also change what writes to the PMP CSRs do, which `store` does not
-    // model.
-    assert!(
-        CSRS[MSECCFG].load(Ordering::Relaxed) & MSECCFG_MML == 0,
-        "KMiri: the machine-mode lockdown of Smepmp (mseccfg.MML) is not modelled"
-    );
-    assert!(
-        (0..pmp::ENTRIES).all(|i| pmp.cfg(i) & pmp::L == 0),
-        "KMiri: locked PMP entries (pmpcfg.L) are not modelled"
-    );
     pmp
 }
 
@@ -131,10 +141,43 @@ fn store(csr: usize, value: usize, mie_flag: bool) -> bool {
             }
             mie_flag
         }
+        // Each byte is the `pmpcfg` of one entry, `pmpcfgN` holding entries
+        // from 4N on (8 of them on RV64, where the odd `pmpcfg`s do not
+        // exist). Bytes of entries the hart does not have read as zero.
+        PMPCFG0..=PMPCFG15 => {
+            #[cfg(target_pointer_width = "64")]
+            if csr % 2 == 1 {
+                return mie_flag;
+            }
+            let pmp = current_pmp();
+            let first = (csr - PMPCFG0) * 4;
+            let mut cfg = 0;
+            for byte in 0..(usize::BITS / 8) as usize {
+                let i = first + byte;
+                if i < pmp::ENTRIES {
+                    let val = (value >> (byte * 8)) as u8;
+                    cfg |= usize::from(pmp.written_cfg(i, val)) << (byte * 8);
+                }
+            }
+            CSRS[csr].store(cfg, Ordering::Relaxed);
+            mie_flag
+        }
         // On RV64, `pmpaddr` holds address bits 55..2; the bits above are
-        // hardwired to zero.
+        // hardwired to zero. On RV32 it holds bits 33..2, all of its bits.
+        // Entries the hart does not have read as zero.
         PMPADDR0..=PMPADDR63 => {
-            CSRS[csr].store(value & ((1 << 54) - 1), Ordering::Relaxed);
+            #[cfg(target_pointer_width = "64")]
+            let value = value & ((1 << 54) - 1);
+            let i = csr - PMPADDR0;
+            if i < pmp::ENTRIES && current_pmp().addr_writable(i) {
+                CSRS[csr].store(value, Ordering::Relaxed);
+            }
+            mie_flag
+        }
+        MSECCFG => {
+            let smepmp = SMEPMP.load(Ordering::Relaxed);
+            let value = current_pmp().written_mseccfg(value as u64, smepmp);
+            CSRS[csr].store(value as usize, Ordering::Relaxed);
             mie_flag
         }
         _ => {
