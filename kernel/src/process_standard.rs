@@ -22,6 +22,7 @@ use crate::debug;
 use crate::errorcode::ErrorCode;
 use crate::init_uninit_struct;
 use crate::kernel::Kernel;
+use crate::object_notify;
 use crate::platform::chip::Chip;
 use crate::platform::mpu::{self, MPU};
 use crate::process::ProcessBinary;
@@ -827,6 +828,9 @@ impl<C: Chip, D: 'static + ProcessStandardDebug> Process for ProcessStandard<'_,
         // setting all `grant_ptr`s to NULL.
         self.grant_pointers.map(|grant_pointers| {
             for grant_entry in grant_pointers.iter_mut() {
+                if !grant_entry.grant_ptr.is_null() {
+                    object_notify::died(grant_entry.grant_ptr.map_addr(|a| a & !0x1));
+                }
                 grant_entry.driver_num = 0;
                 grant_entry.grant_ptr = ptr::null_mut();
             }
@@ -1274,6 +1278,7 @@ impl<C: Chip, D: 'static + ProcessStandardDebug> Process for ProcessStandard<'_,
         // Use the shared grant allocator function to actually allocate memory.
         // Returns `None` if the allocation cannot be created.
         if let Some(grant_ptr) = self.allocate_in_grant_region_internal(size, align) {
+            let grant_ptr = object_notify::born(grant_ptr.as_ptr(), size, align);
             // Update the grant pointer to the address of the new allocation.
             self.grant_pointers.map_or(Err(()), |grant_pointers| {
                 // Implement `grant_pointers[grant_num] = grant_ptr` without a
@@ -1283,7 +1288,7 @@ impl<C: Chip, D: 'static + ProcessStandardDebug> Process for ProcessStandard<'_,
                     .map_or(Err(()), |grant_entry| {
                         // Actually set the driver num and grant pointer.
                         grant_entry.driver_num = driver_num;
-                        grant_entry.grant_ptr = grant_ptr.as_ptr();
+                        grant_entry.grant_ptr = grant_ptr;
 
                         // If all of this worked, return true.
                         Ok(())
@@ -2142,7 +2147,12 @@ impl<C: 'static + Chip, D: 'static + ProcessStandardDebug> ProcessStandard<'_, C
         // Where we calculated the updated kernel_memory_break is where the
         // `GrantPointerEntry`s start.
         let grant_pointers_memory_location: *mut MaybeUninit<GrantPointerEntry> =
-            kernel_memory_break.cast();
+            object_notify::born(
+                kernel_memory_break,
+                grant_ptrs_size,
+                Self::GRANT_POINTERS_ALIGNMENT,
+            )
+            .cast();
         // Get a reference to the slice of `GrantPointerEntry`s.
         //
         // SAFETY: This is safe, as `grant_pointers_memory_location` is aligned to a
@@ -2175,7 +2185,12 @@ impl<C: 'static + Chip, D: 'static + ProcessStandardDebug> ProcessStandard<'_, C
 
         // Set up ring buffer for upcalls to the process. The memory is uninitialized here,
         // so we cast to MaybeUninit<Task> which accurately represents that state.
-        let upcall_buf: *mut core::mem::MaybeUninit<Task> = kernel_memory_break.cast();
+        let upcall_buf: *mut core::mem::MaybeUninit<Task> = object_notify::born(
+            kernel_memory_break,
+            Self::CALLBACKS_SIZE,
+            Self::CALLBACKS_ALIGNMENT,
+        )
+        .cast();
 
         // Get a reference `&mut [Task; Self:CALLBACK_LEN]`
         //
@@ -2205,7 +2220,12 @@ impl<C: 'static + Chip, D: 'static + ProcessStandardDebug> ProcessStandard<'_, C
         // Create a pointer to where the `ProcessStandard` struct will go in the
         // app grant region.
         let process_struct_memory_location: *mut MaybeUninit<ProcessStandard<'static, C, D>> =
-            kernel_memory_break.cast();
+            object_notify::born(
+                kernel_memory_break,
+                Self::PROCESS_STRUCT_SIZE,
+                Self::PROCESS_STRUCT_ALIGNMENT,
+            )
+            .cast();
         // Get a reference to the uninitialized `ProcessStandard` object.
         //
         // Note, this requires every field be explicitly initialized, as we are
