@@ -17,6 +17,13 @@ compares the SHA-256 of that image with the expected one for the tests that
 draw (`tools/ci/qemu-virt-ci-runner/src/boards/qemu_rv64_virt.rs`). On QEMU
 the screen of those tests is the same without the keyboard.
 
+Under Stacked Borrows the kernel stops at its first drawing: the GPU driver
+hands the device the address of the frame (`as_ptr() as u64`, which exposes a
+shared child of the `&'static mut`) and then moves that `&'static mut` into a
+`TakeCell`, a reborrow that Stacked Borrows counts as a write and that removes
+the exposed tag before the device reads the frame. Tree Borrows accepts it,
+and is the mode to run these tests in.
+
 Running the kernel and replaying a process work as for
 `qemu_rv64_virt-kmiri` (see its `README.md` and `replay/README.md`), with the
 scripts there. Record on this board's native image, built as described there,

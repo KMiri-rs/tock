@@ -42,6 +42,14 @@ enabled_at_start = false
 # Machine timer and software interrupt.
 [clint]
 base_addr = 0x02000000
+# Two basic blocks per `mtime` tick. KMiri runs the kernel unoptimized, so its
+# work takes many more basic blocks than QEMU takes time: setting up the GPU
+# alone takes about 150,000 of them, under a millisecond on QEMU. With one
+# block per tick, the input the CI's serial tests type a few milliseconds after
+# "Entering main loop." arrives before the process is reading it (the console
+# test); two is the least value with which the inputs arrive in the order they
+# do on QEMU.
+basic_blocks_per_tick = 2
 
 # External interrupts.
 [plic]
