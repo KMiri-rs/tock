@@ -56,6 +56,15 @@ started CPUs are halted" once the process has exited and the kernel waits for
 an interrupt that no device will raise.
 
 
+
+Other boards
+------------
+
+The scripts serve other boards configured for KMiri: record on the other
+board's native image, and replay with `KMIRI_BOARD` set to the other board's
+directory (default: this one). See `../qemu_rv64_virt-test-ci-kmiri`.
+
+
 Fixtures
 --------
 
