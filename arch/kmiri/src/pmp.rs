@@ -3,7 +3,7 @@
 // Copyright Tock Contributors 2026.
 
 //! Physical memory protection (PMP) as the RISC-V privileged specification
-//! defines it for user-mode accesses, on an RV64 hart with 16 entries.
+//! defines it for user-mode accesses, on a hart with 16 entries.
 //!
 //! This is the decision only, on CSR values given to it; the CSRs themselves
 //! live in the machine model.
@@ -18,9 +18,9 @@ pub const L: u8 = 1 << 7;
 /// The PMP entries of QEMU's `virt` harts.
 pub const ENTRIES: usize = 16;
 
-/// The PMP CSRs of the hart. On RV64 the odd `pmpcfg` registers do not exist:
-/// `pmpcfg[0]` is `pmpcfg0`, which holds entries 0..8, and `pmpcfg[1]` is
-/// `pmpcfg2`, which holds entries 8..16.
+/// The PMP CSRs of the hart. `pmpcfg[0]` holds entries 0..8 and `pmpcfg[1]`
+/// entries 8..16: on RV64 they are `pmpcfg0` and `pmpcfg2` (the odd ones do
+/// not exist), on RV32 `pmpcfg1:pmpcfg0` and `pmpcfg3:pmpcfg2`.
 #[derive(Clone, Copy, Default)]
 pub struct Pmp {
     pub pmpcfg: [u64; 2],

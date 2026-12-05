@@ -60,8 +60,17 @@ const MSECCFG_MML: usize = 1 << 0;
 
 /// The PMP as the kernel configured it.
 pub fn current_pmp() -> Pmp {
+    // On RV32 each `pmpcfg` holds four entries and the odd ones exist.
+    let cfg = |csr: usize| CSRS[csr].load(Ordering::Relaxed) as u64;
+    #[cfg(target_pointer_width = "64")]
+    let pmpcfg = [cfg(PMPCFG0), cfg(PMPCFG2)];
+    #[cfg(target_pointer_width = "32")]
+    let pmpcfg = [
+        cfg(PMPCFG0) | cfg(PMPCFG0 + 1) << 32,
+        cfg(PMPCFG2) | cfg(PMPCFG2 + 1) << 32,
+    ];
     let mut pmp = Pmp {
-        pmpcfg: [PMPCFG0, PMPCFG2].map(|csr| CSRS[csr].load(Ordering::Relaxed) as u64),
+        pmpcfg,
         ..Pmp::default()
     };
     for (i, pmpaddr) in pmp.pmpaddr.iter_mut().enumerate() {
@@ -132,9 +141,11 @@ fn store(csr: usize, value: usize, mie_flag: bool) -> bool {
             mie_flag
         }
         // On RV64, `pmpaddr` holds address bits 55..2; the bits above are
-        // hardwired to zero.
+        // hardwired to zero. On RV32 it holds bits 33..2, all of its bits.
         PMPADDR0..=PMPADDR63 => {
-            CSRS[csr].store(value & ((1 << 54) - 1), Ordering::Relaxed);
+            #[cfg(target_pointer_width = "64")]
+            let value = value & ((1 << 54) - 1);
+            CSRS[csr].store(value, Ordering::Relaxed);
             mie_flag
         }
         _ => {
