@@ -1,0 +1,27 @@
+QEMU RISC-V 64-bit "virt" machine, initialization complete.
+- VirtIO GPUDevice not found, disabling video output
+- VirtIO EntropySource device not found, disabling RngDriver
+- VirtIO NetworkCard device not found, disabling EthernetTapDriver
+- VirtIO Input device not found, disabling Input
+Loading processes from flash=0x80100000-0x801FFFFF into sram=0x8021B680-0x803FFFFF
+Looking for process binary in flash=0x80100000-0x801FFFFF
+Loading: process flash=0x80100000-0x80101063 ram=0x8021B680-0x803FFFFF
+Loading: c_hello [0] flash=0x80100000-0x80101064 ram=0x80300000-0x80301AEF
+Loaded process c_hello
+Looking for process binary in flash=0x80101064-0x801FFFFF
+No more processes to load: Could not find TBF header.
+Entering main loop.
+[0] function_call @0x801000a8(0x80100080, 0x80300000, 0x1af0, 0x80300000)
+[0] memop(0, 0x80300af8) = Success
+[0] memop(10, 0x80300800) = Success
+[0] memop(11, 0x80300af8) = Success
+[0] remove_pending_upcalls[0x1:1] = 0 upcall(s) removed
+[0] subscribe(0x1, 1, @0x801002ae, 0x801000fc) = SubscribeSuccess(0x0, 0)
+[0] read-only allow(0x1, 1, @0x80300800, 14) = AllowReadOnlySuccess(0x0, 0)
+[0] cmd(0x1, 1, 0xe, 0x0) = Success
+Hello World!
+[0] schedule[0x1:1] @0x801002ae(0xe, 0x0, 0x0, 0x801000fc) = Ok(())
+[0] yield. which: Wait
+[0] function_call @0x801002ae(0xe, 0x0, 0x0, 0x801000fc)
+[0] exit(which: 0, completion_code: 0) = None
+tock$ 

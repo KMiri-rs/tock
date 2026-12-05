@@ -191,6 +191,12 @@ fn process_stand_in(process: &mut kmiri::ProcessContext) -> kmiri::ProcessTrap {
     kmiri::ProcessTrap::EnvCall
 }
 
+/// The `Replay` region of `kmiri.toml`.
+#[cfg(miri)]
+const REPLAY_BASE: usize = 0x8400_0000;
+#[cfg(miri)]
+const REPLAY_SIZE: usize = 0x40_0000;
+
 /// Entry point under KMiri: the interpreter starts here, where the hardware
 /// would start at `rv64i::initialize_ram_jump_to_main`.
 #[cfg(miri)]
@@ -199,6 +205,9 @@ fn miri_start(_argc: isize, _argv: *const *const u8) -> isize {
     unsafe {
         kmiri::reset();
         kmiri::set_process_stand_in(process_stand_in);
+        // A recording of the process on the hardware, if `kmiri.toml` loads
+        // one into the `Replay` region, replaces the stand-in above.
+        kmiri::replay::install(REPLAY_BASE as *const u8, REPLAY_SIZE);
         main();
     }
     0

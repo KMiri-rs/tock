@@ -4,6 +4,7 @@
 
 //! See the crate documentation.
 
+use crate::pmp::{self, Pmp};
 use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 // CSR numbers (RISC-V privileged specification).
@@ -49,6 +50,35 @@ const MCAUSE_INTERRUPT: usize = 1 << (usize::BITS - 1);
 const INTERRUPTS: [u8; 3] = [3, 7, 11];
 
 static CSRS: [AtomicUsize; 4096] = [const { AtomicUsize::new(0) }; 4096];
+
+const PMPCFG0: usize = 0x3a0;
+const PMPCFG2: usize = 0x3a2;
+const PMPADDR0: usize = 0x3b0;
+const PMPADDR63: usize = 0x3ef;
+const MSECCFG: usize = 0x747;
+const MSECCFG_MML: usize = 1 << 0;
+
+/// The PMP as the kernel configured it.
+pub fn current_pmp() -> Pmp {
+    let mut pmp = Pmp {
+        pmpcfg: [PMPCFG0, PMPCFG2].map(|csr| CSRS[csr].load(Ordering::Relaxed) as u64),
+        ..Pmp::default()
+    };
+    for (i, pmpaddr) in pmp.pmpaddr.iter_mut().enumerate() {
+        *pmpaddr = CSRS[PMPADDR0 + i].load(Ordering::Relaxed) as u64;
+    }
+    // Both also change what writes to the PMP CSRs do, which `store` does not
+    // model.
+    assert!(
+        CSRS[MSECCFG].load(Ordering::Relaxed) & MSECCFG_MML == 0,
+        "KMiri: the machine-mode lockdown of Smepmp (mseccfg.MML) is not modelled"
+    );
+    assert!(
+        (0..pmp::ENTRIES).all(|i| pmp.cfg(i) & pmp::L == 0),
+        "KMiri: locked PMP entries (pmpcfg.L) are not modelled"
+    );
+    pmp
+}
 
 static TRAP_ENTRY_REGISTERED: AtomicBool = AtomicBool::new(false);
 
@@ -99,6 +129,12 @@ fn store(csr: usize, value: usize, mie_flag: bool) -> bool {
             if !TRAP_ENTRY_REGISTERED.swap(true, Ordering::Relaxed) {
                 unsafe { kern_miri_register_irq_entry(trap_entry) };
             }
+            mie_flag
+        }
+        // On RV64, `pmpaddr` holds address bits 55..2; the bits above are
+        // hardwired to zero.
+        PMPADDR0..=PMPADDR63 => {
+            CSRS[csr].store(value & ((1 << 54) - 1), Ordering::Relaxed);
             mie_flag
         }
         _ => {
@@ -247,8 +283,7 @@ unsafe extern "C" {
     fn _disable_interrupt_trap_rust_from_app(mcause: usize);
 }
 
-/// A process's registers, and the bounds of its memory, as its stand-in sees
-/// them.
+/// A process's registers and memory as its stand-in sees them.
 pub struct ProcessContext<'a> {
     /// `regs[n - 1]` is register `xn`.
     pub regs: &'a mut [usize; 31],
@@ -258,6 +293,8 @@ pub struct ProcessContext<'a> {
     pub accessible_memory_start: usize,
     /// The process's break.
     pub app_brk: usize,
+    /// `accessible_memory_start`, with the provenance the kernel gave it.
+    memory: *mut u8,
 }
 
 impl ProcessContext<'_> {
@@ -269,6 +306,27 @@ impl ProcessContext<'_> {
     /// Sets argument register `an` (`a0`..`a7`).
     pub fn set_a(&mut self, n: usize, value: usize) {
         self.regs[9 + n] = value;
+    }
+
+    /// The process stores `bytes` at `addr`. Whether user mode may store
+    /// there is what the PMP, as the kernel configured it, says; if not, the
+    /// store does not happen and the process takes a store access fault,
+    /// returned as `Err` with its `mcause`.
+    pub fn store(&mut self, addr: usize, bytes: &[u8]) -> Result<(), usize> {
+        const STORE_ACCESS_FAULT: usize = 7;
+        if !current_pmp().allows_user(addr, bytes.len(), pmp::W) {
+            return Err(STORE_ACCESS_FAULT);
+        }
+        // The store comes from outside the kernel, like a store from another
+        // hart: it is a foreign write to whatever the kernel holds there. Its
+        // provenance is that of the memory the kernel gave the process, so a
+        // PMP that lets the process store elsewhere shows up as an access
+        // outside that memory.
+        unsafe {
+            let dst = self.memory.with_addr(addr);
+            core::ptr::copy_nonoverlapping(bytes.as_ptr(), dst, bytes.len());
+        }
+        Ok(())
     }
 }
 
@@ -335,6 +393,7 @@ pub fn run_process(
         pc,
         accessible_memory_start: accessible_memory_start as usize,
         app_brk: app_brk as usize,
+        memory: accessible_memory_start.cast_mut(),
     };
     // The stand-in's steps are the process's instructions up to its trap; an
     // interrupt that becomes pending meanwhile is taken at the next switch.
