@@ -1,0 +1,121 @@
+# Licensed under the Apache License, Version 2.0 or the MIT License.
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# Copyright Tock Contributors 2026.
+
+# KMiri machine for the qemu_rv32_virt board: QEMU's `virt` machine with one
+# riscv32 hart in machine mode, no MMU. Flash is 0x8000_0000..0x8020_0000 and
+# RAM 0x8020_0000..0x8040_0000, as in `layout.ld`.
+page_table = false
+# The interpreter places its own allocations top-down from `total_mem_size`;
+# the room above the board's RAM keeps them out of it.
+total_mem_size = 0x90000000
+stack_mem_size = 0x100000
+
+# Linker-script symbols, with the values of the native release image
+# (llvm-nm on qemu_rv32_virt.elf, upstream 327a022, nightly-2026-10-22).
+[layout]
+_stext = 0x80000000
+_etext = 0x80019400
+_srodata = 0x80012cf2
+_erodata = 0x80019400
+_sflash = 0x80000000
+_eflash = 0x80200000
+_sapps = 0x80100000
+_eapps = 0x80200000
+_ssram = 0x80200000
+_esram = 0x80400000
+_sstack = 0x80200000
+_estack = 0x80208000
+_srelocate = 0x80208000
+_erelocate = 0x80208010
+_szero = 0x80208010
+_ezero = 0x8021ad2c
+_sappmem = 0x8021ad2c
+_eappmem = 0x80400000
+
+# The hart leaves reset with interrupts off (mstatus.MIE = 0).
+[irq]
+enabled = true
+enabled_at_start = false
+
+# Machine timer and software interrupt.
+[clint]
+base_addr = 0x02000000
+
+# External interrupts.
+[plic]
+base_addr = 0x0c000000
+
+# Console. Its interrupt line is PLIC source 10 on QEMU's `virt`.
+[[uart16550]]
+base_addr = 0x10000000
+irq = 10
+
+# The eight VirtIO MMIO transports of QEMU's `virt`, with no device attached.
+[[virtio_mmio_empty]]
+base_addr = 0x10001000
+[[virtio_mmio_empty]]
+base_addr = 0x10002000
+[[virtio_mmio_empty]]
+base_addr = 0x10003000
+[[virtio_mmio_empty]]
+base_addr = 0x10004000
+[[virtio_mmio_empty]]
+base_addr = 0x10005000
+[[virtio_mmio_empty]]
+base_addr = 0x10006000
+[[virtio_mmio_empty]]
+base_addr = 0x10007000
+[[virtio_mmio_empty]]
+base_addr = 0x10008000
+
+# Memory under the device register blocks: the drivers hold references to
+# them. Accesses to the registers themselves go to the device models.
+[[kalloc]]
+name = "Clint"
+base_addr = 0x02000000
+size = 0xc000
+align = 0x8
+
+[[kalloc]]
+name = "Plic"
+base_addr = 0x0c000000
+size = 0x200008
+align = 0x4
+
+[[kalloc]]
+name = "Uart0"
+base_addr = 0x10000000
+size = 0x100
+align = 0x100
+
+[[kalloc]]
+name = "VirtioMmio"
+base_addr = 0x10001000
+size = 0x8000
+align = 0x1000
+
+# Application flash (`_sapps.._eapps`): empty, no application is installed.
+[[kalloc]]
+name = "Apps"
+base_addr = 0x80100000
+size = 0x100000
+align = 0x1
+
+# Application memory (`_sappmem.._eappmem`). The kernel carves process
+# memory from it, and from the top of each process's memory the grant
+# pointers, the upcall queue, the process struct and the grants; it reports
+# each of those blocks (`kernel/src/object_notify.rs`).
+[[pool]]
+name = "AppMem"
+base_addr = 0x8021ad2c
+size = 0x1e52d4
+
+# A recording of a process run on the hardware, replayed by the process
+# stand-in (`kmiri::replay`); empty unless a `file` is given. Not a device of
+# the board: the region lies outside its memory map.
+[[kalloc]]
+name = "Replay"
+base_addr = 0x84000000
+size = 0x400000
+align = 0x8
