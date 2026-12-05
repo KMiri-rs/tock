@@ -82,8 +82,17 @@ unsafe impl ThreadIdProvider for RiscvThreadIdProvider {
     }
 }
 
+// Under KMiri: the same value, without the assembly.
+#[cfg(riscv_kmiri)]
+unsafe impl ThreadIdProvider for RiscvThreadIdProvider {
+    fn running_thread_id() -> usize {
+        let (hartid, hart_trap_handler_active) = kmiri::hart_and_trap_handler_active();
+        hartid.overflowing_shl(1).0 | ((hart_trap_handler_active != 0) as usize)
+    }
+}
+
 // Mock implementation for non-RISC-V (host) target builds
-#[cfg(not(riscv_bare_metal))]
+#[cfg(all(not(riscv_bare_metal), not(riscv_kmiri)))]
 unsafe impl ThreadIdProvider for RiscvThreadIdProvider {
     fn running_thread_id() -> usize {
         unimplemented!()

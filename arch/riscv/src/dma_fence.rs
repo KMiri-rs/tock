@@ -44,7 +44,7 @@ impl RiscvCoherentDmaFence {
     }
 }
 
-#[cfg(riscv)]
+#[cfg(all(riscv, not(riscv_kmiri)))]
 unsafe impl DmaFence for RiscvCoherentDmaFence {
     /// Expose prior writes to in-memory buffers to subsequent DMA operations.
     ///
@@ -156,7 +156,16 @@ unsafe impl DmaFence for RiscvCoherentDmaFence {
     }
 }
 
-#[cfg(not(riscv_bare_metal))]
+// Under KMiri the `fence` instructions have nothing to order: the interpreter
+// executes the kernel's memory accesses and the device models' one after the
+// other.
+#[cfg(riscv_kmiri)]
+unsafe impl DmaFence for RiscvCoherentDmaFence {
+    fn release<T>(self, _slice_ptr: *mut [T]) {}
+    fn acquire<T>(self, _slice_ptr: *mut [T]) {}
+}
+
+#[cfg(all(not(riscv_bare_metal), not(riscv_kmiri)))]
 unsafe impl DmaFence for RiscvCoherentDmaFence {
     fn release<T>(self, _slice_ptr: *mut [T]) {
         // When building for another architecture, such as for tests or CI:

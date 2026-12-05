@@ -52,9 +52,24 @@ impl<T> Copy for StaticRef<T> {}
 
 impl<T> Deref for StaticRef<T> {
     type Target = T;
+    #[cfg(not(all(miri, target_os = "none")))]
     fn deref(&self) -> &T {
         // SAFETY: `ptr` is aligned and dereferencable for the program duration
         // as promised by the caller of `StaticRef::new`.
         unsafe { self.ptr.as_ref() }
+    }
+
+    // KMiri (Miri on the bare-metal target): a register address written as an
+    // integer in a `const` is a pointer without provenance, which the
+    // interpreter cannot dereference. Derive the pointer from the address again
+    // at run time, so that it refers to the memory that the KMiri machine
+    // description puts at that address. A `StaticRef` made from a pointer that
+    // has provenance exposes it first, so it keeps referring to the same
+    // memory.
+    #[cfg(all(miri, target_os = "none"))]
+    fn deref(&self) -> &T {
+        let addr = self.ptr.as_ptr().expose_provenance();
+        // SAFETY: as above; the address is unchanged.
+        unsafe { &*core::ptr::with_exposed_provenance::<T>(addr) }
     }
 }

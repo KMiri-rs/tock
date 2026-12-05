@@ -470,8 +470,14 @@ pub unsafe fn semihost_command(command: usize, arg0: usize, arg1: usize) -> usiz
     res
 }
 
+/// The semihosting trap, under KMiri.
+#[cfg(riscv_kmiri)]
+pub unsafe fn semihost_command(command: usize, arg0: usize, arg1: usize) -> usize {
+    kmiri::semihost_command(command, arg0, arg1)
+}
+
 // Mock implementation for tests on Travis-CI.
-#[cfg(not(riscv_bare_metal))]
+#[cfg(all(not(riscv_bare_metal), not(riscv_kmiri)))]
 pub unsafe fn semihost_command(_command: usize, _arg0: usize, _arg1: usize) -> usize {
     unimplemented!()
 }
