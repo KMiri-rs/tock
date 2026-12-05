@@ -453,6 +453,8 @@ fn miri_start(argc: isize, argv: *const *const u8) -> isize {
             }
         }
         kmiri::reset();
+        // QEMU's command line (the board's Makefile) gives the hart Smepmp.
+        kmiri::enable_smepmp();
         kmiri::set_process_stand_in(stand_in::run);
         main();
     }

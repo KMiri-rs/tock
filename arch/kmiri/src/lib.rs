@@ -27,11 +27,14 @@
 //! - `mip`: those three bits show whether the device raises the interrupt.
 //!   Writes to them are ignored.
 //! - `mcause`: set to the trap's cause when a trap is taken.
-//! - `pmpcfg*` and `pmpaddr*` (on RV64, address bits 55..2 only) read back
-//!   what was written. They decide which stores a process stand-in may make
-//!   ([`pmp`], [`ProcessContext::store`]).
-//! - Every other CSR (`mtvec`, `mscratch`, `mepc`, `mtval`, `mseccfg`,
-//!   counters) reads back what was written and has no effect on the kernel.
+//! - `pmpcfg*`, `pmpaddr*` (on RV64, address bits 55..2 only) and, on a hart
+//!   with Smepmp ([`enable_smepmp`]), the `mseccfg` bits MML, MMWP and RLB:
+//!   16 entries; writes to locked entries are ignored, and so are the other
+//!   writes QEMU ignores ([`pmp`]). They decide which accesses a process may
+//!   make ([`ProcessContext::store`]). The kernel's own accesses are not
+//!   checked against locked entries or `mseccfg.MML`.
+//! - Every other CSR (`mtvec`, `mscratch`, `mepc`, `mtval`, counters) reads
+//!   back what was written and has no effect on the kernel.
 //! - Processes: KMiri does not execute process machine code. Where the kernel
 //!   switches to a process, a stand-in set by the board plays the process up
 //!   to its next trap ([`set_process_stand_in`]).
