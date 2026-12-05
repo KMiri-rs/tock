@@ -52,9 +52,12 @@ base_addr = 0x0c000000
 base_addr = 0x10000000
 irq = 10
 
-# The eight VirtIO MMIO transports of QEMU's `virt`, with no device attached.
-# The board's Makefile attaches an RNG, a keyboard and a GPU on QEMU; KMiri
-# does not model them, so the kernel finds no screen, LEDs or buttons.
+# The eight VirtIO MMIO transports of QEMU's `virt`. The board's Makefile
+# attaches an RNG, a keyboard and a GPU, which QEMU puts in the last three
+# transports, the first device in the last. KMiri models no keyboard: the RNG
+# and the GPU are in the last two, as on QEMU with `-device virtio-rng-device
+# -device virtio-gpu-device`, so the kernel finds a screen and LEDs, and no
+# buttons. Transport N (from 0) interrupts on PLIC source N + 1.
 [[virtio_mmio_empty]]
 base_addr = 0x10001000
 [[virtio_mmio_empty]]
@@ -67,10 +70,17 @@ base_addr = 0x10004000
 base_addr = 0x10005000
 [[virtio_mmio_empty]]
 base_addr = 0x10006000
-[[virtio_mmio_empty]]
+
+# The GPU. `screendump` is the image that QEMU's `screendump` monitor command
+# would write, which Tock's CI compares with the expected screen.
+[[virtio_gpu]]
 base_addr = 0x10007000
-[[virtio_mmio_empty]]
+irq = 7
+screendump = "screen.ppm"
+
+[[virtio_rng]]
 base_addr = 0x10008000
+irq = 8
 
 # Memory under the device register blocks: the drivers hold references to
 # them. Accesses to the registers themselves go to the device models.

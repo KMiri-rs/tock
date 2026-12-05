@@ -7,18 +7,24 @@ The `qemu_rv64_virt-test-ci` board, on which Tock's CI runs its QEMU tests
 board's `main` unchanged, plus the entry point under KMiri. `kmiri.toml` is
 that of `qemu_rv64_virt-kmiri` with the layout of this board's image.
 
-KMiri does not model the VirtIO RNG, keyboard and GPU that the board's
-Makefile attaches on QEMU. Under KMiri the kernel finds none of them, so it
-has no screen, no LEDs (which this board draws on the screen) and no buttons
-(which it reads from the keyboard).
+Of the VirtIO RNG, keyboard and GPU that the board's Makefile attaches on
+QEMU, KMiri models the RNG and the GPU (`kmiri.toml` puts them where QEMU
+puts them when attached without the keyboard). Under KMiri the kernel has a
+screen and LEDs (which this board draws on the screen), and no buttons (which
+it reads from the keyboard). The GPU keeps the image that QEMU's `screendump`
+would give in `screen.ppm`, next to the configuration file in use: Tock's CI
+compares the SHA-256 of that image with the expected one for the tests that
+draw (`tools/ci/qemu-virt-ci-runner/src/boards/qemu_rv64_virt.rs`). On QEMU
+the screen of those tests is the same without the keyboard.
 
 Running the kernel and replaying a process work as for
 `qemu_rv64_virt-kmiri` (see its `README.md` and `replay/README.md`), with the
 scripts there. Record on this board's native image, built as described there,
-on QEMU without those devices (`capture.sh` attaches none), so that the kernel
-sees the same machine on QEMU and under KMiri. With the devices, the kernel
-sets up the screen, LED and button drivers: the processes start with more
-memory, and their LED and button system calls get other answers.
+on QEMU with the RNG and the GPU only, so that the kernel sees the same
+machine on QEMU and under KMiri. With other devices, the kernel sets up other
+drivers: the processes start with other memory, and their system calls get
+other answers.
 
-    ../qemu_rv64_virt-kmiri/replay/capture.sh KERNEL_ELF APP.tbf OUT
+    QEMU_EXTRA="-device virtio-rng-device -device virtio-gpu-device" \
+        ../qemu_rv64_virt-kmiri/replay/capture.sh KERNEL_ELF APP.tbf OUT
     KMIRI_BOARD=. ../qemu_rv64_virt-kmiri/replay/replay.sh APP.tbf OUT.rpl OUT.native.log
