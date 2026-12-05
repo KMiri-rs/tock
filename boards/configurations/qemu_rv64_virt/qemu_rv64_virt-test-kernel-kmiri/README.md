@@ -32,8 +32,12 @@ Under KMiri, from this directory:
 ```
 MIRI_SYSROOT=$(rustc --print sysroot) \
 MIRIFLAGS="-Zkmiri-toml=$PWD/kmiri.toml -Zmiri-permissive-provenance" \
-cargo miri run --target riscv64imac-unknown-none-elf [-- <case>]
+cargo miri run --release --target riscv64imac-unknown-none-elf [-- <case>]
 ```
+
+`--release` matters, as natively: the software SHA-256 test relies on the
+release profile's wrapping arithmetic, and with the overflow checks of the
+dev profile it panics (`capsules/extra/src/sha256.rs`).
 
 The run ends when the kernel waits for interrupts that nothing can raise
 (KMiri: "all started CPUs are halted"), or at the first undefined behavior.
