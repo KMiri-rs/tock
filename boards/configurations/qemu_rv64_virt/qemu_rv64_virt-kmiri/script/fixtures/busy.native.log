@@ -1,0 +1,42 @@
+QEMU RISC-V 64-bit "virt" machine, initialization complete.
+- VirtIO GPUDevice not found, disabling video output
+- VirtIO EntropySource device not found, disabling RngDriver
+- VirtIO NetworkCard device not found, disabling EthernetTapDriver
+- VirtIO Input device not found, disabling Input
+Loading processes from flash=0x80100000-0x801FFFFF into sram=0x8021B680-0x803FFFFF
+Looking for process binary in flash=0x80100000-0x801FFFFF
+Loading: process flash=0x80100000-0x80101BFB ram=0x8021B680-0x803FFFFF
+Loading: kmiri-busy [0] flash=0x80100000-0x80101BFC ram=0x80300000-0x80301AE7
+Loaded process kmiri-busy
+Looking for process binary in flash=0x80101BFC-0x801FFFFF
+No more processes to load: Could not find TBF header.
+Entering main loop.
+[0] function_call @0x801000a8(0x80100080, 0x80300000, 0x1ae8, 0x80300000)
+[0] memop(0, 0x80300af0) = Success
+[0] memop(10, 0x80300800) = Success
+[0] memop(11, 0x80300af0) = Success
+[0] memop(1, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80300af0 })
+[0] memop(1, 0x408) = SuccessPtr(CapabilityPtr { ptr: 0x80300af0 })
+[0] read-only allow(0x1, 1, @0x80300af8, 6) = AllowReadOnlySuccess(0x0, 0)
+[0] cmd(0x1, 1, 0x6, 0x0) = Success
+Busy.
+[0] schedule[0x1:1] @0x0(0x6, 0x0, 0x0, 0x0) = Ok(())
+[0] yield. which: WaitFor
+[0] Yield-WaitFor: [NU] (0x6, 0x0, 0x0)
+[0] read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300af8, 6)
+[0] cmd(0x0, 2, 0x0, 0x0) = SuccessU32(281018)
+[0] cmd(0x0, 1, 0x0, 0x0) = SuccessU32(10000000)
+[0] remove_pending_upcalls[0x0:0] = 0 upcall(s) removed
+[0] subscribe(0x0, 0, @0x801000fc, 0x0) = SubscribeSuccess(0x0, 0)
+[0] cmd(0x0, 6, 0x449ba, 0x989680) = SuccessU32(10281018)
+tock$ [0] schedule[0x0:0] @0x801000fc(0x9d0ef8, 0x9ce03a, 0x0, 0x0) = Ok(())
+[0] yield. which: Wait
+[0] function_call @0x801000fc(0x9d0ef8, 0x9ce03a, 0x0, 0x0)
+[0] read-only allow(0x1, 1, @0x80300af8, 6) = AllowReadOnlySuccess(0x0, 0)
+[0] cmd(0x1, 1, 0x6, 0x0) = Success
+Done.
+[0] schedule[0x1:1] @0x0(0x6, 0x0, 0x0, 0x0) = Ok(())
+[0] yield. which: WaitFor
+[0] Yield-WaitFor: [NU] (0x6, 0x0, 0x0)
+[0] read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300af8, 6)
+[0] exit(which: 0, completion_code: 0) = None
