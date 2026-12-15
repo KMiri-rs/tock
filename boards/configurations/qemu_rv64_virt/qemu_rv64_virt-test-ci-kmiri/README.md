@@ -24,14 +24,14 @@ shared child of the `&'static mut`) and then moves that `&'static mut` into a
 the exposed tag before the device reads the frame. Tree Borrows accepts it,
 and is the mode to run these tests in.
 
-Running the kernel and replaying a process work as for
-`qemu_rv64_virt-kmiri` (see its `README.md` and `replay/README.md`), with the
-scripts there. Record on this board's native image, built as described there,
+Running the kernel and playing a process from a user script work as for
+`qemu_rv64_virt-kmiri` (see its `README.md` and `script/README.md`), with the
+scripts there. Run natively on this board's image, built as described there,
 on QEMU with the RNG and the GPU only, so that the kernel sees the same
 machine on QEMU and under KMiri. With other devices, the kernel sets up other
 drivers: the processes start with other memory, and their system calls get
 other answers.
 
-    QEMU_EXTRA="-device virtio-rng-device -device virtio-gpu-device" \
-        ../qemu_rv64_virt-kmiri/replay/capture.sh KERNEL_ELF APP.tbf OUT
-    KMIRI_BOARD=. ../qemu_rv64_virt-kmiri/replay/replay.sh APP.tbf OUT.rpl OUT.native.log
+    ../qemu_rv64_virt-kmiri/script/native.py KERNEL_ELF OUT.native.log APP.tbf \
+        --device virtio-rng-device --device virtio-gpu-device
+    KMIRI_BOARD=. ../qemu_rv64_virt-kmiri/script/script.sh APP.tbf SCRIPT.toml OUT.native.log

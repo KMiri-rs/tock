@@ -26,9 +26,8 @@ native image's layout changes, the `[layout]` values in `kmiri.toml` need to
 follow (`llvm-nm` on the native `qemu_rv32_virt` image).
 
 KMiri does not execute process machine code. The board's process stand-in
-waits for upcalls. The replay of a process recorded on QEMU
-(`boards/configurations/qemu_rv64_virt/qemu_rv64_virt-kmiri/replay`) works
-here too, with a recording made on `qemu-system-riscv32` (the trap entry is
-`start_trap`). The `[layout]` values must then be those of the image the
-recording was made with: the kernel's PMP entries for its own code follow
-them, and the replay checks the PMP against the recording.
+waits for upcalls, or plays the user script of `kmiri.toml`, as
+`boards/configurations/qemu_rv64_virt/qemu_rv64_virt-kmiri/script` describes
+(run `script.sh` with `KMIRI_BOARD` set to this directory and `KMIRI_TARGET`
+to `riscv32imac-unknown-none-elf`, and the native run with
+`native.py --qemu qemu-system-riscv32`).

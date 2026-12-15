@@ -26,5 +26,4 @@ follow (`llvm-nm` on the native `qemu_rv64_virt` image).
 
 KMiri does not execute process machine code. The board's process stand-in
 waits for upcalls; `script/` plays a process from a system call script in
-`kmiri.toml` (see `script/README.md`), and `replay/` from a recording made on
-QEMU (see `replay/README.md`).
+`kmiri.toml` (see `script/README.md`).

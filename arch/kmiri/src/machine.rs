@@ -336,8 +336,6 @@ pub struct ProcessContext<'a> {
     pub accessible_memory_start: usize,
     /// The process's break.
     pub app_brk: usize,
-    /// `accessible_memory_start`, with the provenance the kernel gave it.
-    memory: *mut u8,
 }
 
 impl ProcessContext<'_> {
@@ -349,27 +347,6 @@ impl ProcessContext<'_> {
     /// Sets argument register `an` (`a0`..`a7`).
     pub fn set_a(&mut self, n: usize, value: usize) {
         self.regs[9 + n] = value;
-    }
-
-    /// The process stores `bytes` at `addr`. Whether user mode may store
-    /// there is what the PMP, as the kernel configured it, says; if not, the
-    /// store does not happen and the process takes a store access fault,
-    /// returned as `Err` with its `mcause`.
-    pub fn store(&mut self, addr: usize, bytes: &[u8]) -> Result<(), usize> {
-        const STORE_ACCESS_FAULT: usize = 7;
-        if !current_pmp().allows_user(addr, bytes.len(), pmp::W) {
-            return Err(STORE_ACCESS_FAULT);
-        }
-        // The store comes from outside the kernel, like a store from another
-        // hart: it is a foreign write to whatever the kernel holds there. Its
-        // provenance is that of the memory the kernel gave the process, so a
-        // PMP that lets the process store elsewhere shows up as an access
-        // outside that memory.
-        unsafe {
-            let dst = self.memory.with_addr(addr);
-            core::ptr::copy_nonoverlapping(bytes.as_ptr(), dst, bytes.len());
-        }
-        Ok(())
     }
 }
 
@@ -436,7 +413,6 @@ pub fn run_process(
         pc,
         accessible_memory_start: accessible_memory_start as usize,
         app_brk: app_brk as usize,
-        memory: accessible_memory_start.cast_mut(),
     };
     // The stand-in's steps are the process's instructions up to its trap; an
     // interrupt that becomes pending meanwhile is taken at the next switch.

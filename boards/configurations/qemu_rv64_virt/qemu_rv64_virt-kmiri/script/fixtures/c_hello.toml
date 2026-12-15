@@ -1,8 +1,8 @@
-# libtock-c's c_hello (the application of ../../replay/fixtures/c_hello.tbf)
-# as a user script: the system calls the application makes, with the bytes it
-# writes, in the order its native run shows (c_hello.native.log). Addresses
-# in its memory are relative to where the kernel put that memory ($start.1),
-# addresses in its flash relative to where the kernel started it ($start).
+# libtock-c's c_hello (c_hello.tbf) as a user script: the system calls the
+# application makes, with the bytes it writes, in the order its native run
+# shows (c_hello.native.log). Addresses in its memory are relative to where
+# the kernel put that memory ($start.1), addresses in its flash relative to
+# where the kernel started it ($start).
 # Return values: 128 Success, 134 SuccessFnptrOpaque, 135 SuccessPtrLen
 # (the 64-bit RISC-V encoding of kernel/src/utilities/arch_helpers.rs).
 
