@@ -10,8 +10,10 @@
 #
 # usage: script.sh APP_TBF SCRIPT_TOML [NATIVE_LOG]
 #
-# The KMiri output goes to NAME.kmiri.out and NAME.kmiri.err in the current
-# directory, NAME being the script's file name.
+# APP_TBF empty: no application. The KMiri output goes to NAME.kmiri.out and
+# NAME.kmiri.err in the current directory, NAME being the script's file name,
+# and a file that the board's config names by a relative path (the screen of
+# a `[[virtio_gpu]]`) to NAME.kmiri.FILE there.
 # Environment: MIRIFLAGS_EXTRA (more Miri flags, e.g. -Zmiri-tree-borrows),
 # KMIRI_BOARD (the board configured for KMiri, default the one this script
 # is in), KMIRI_TARGET (its target, default riscv64imac-unknown-none-elf).
@@ -19,13 +21,14 @@
 set -uo pipefail
 
 [ $# -ge 2 ] || { echo "usage: $0 APP_TBF SCRIPT_TOML [NATIVE_LOG]" >&2; exit 2; }
-APP=$(realpath "$1") SCRIPT=$(realpath "$2") NATIVE=${3:-}
+APP=${1:+$(realpath "$1")} SCRIPT=$(realpath "$2") NATIVE=${3:-}
 BOARD=$(cd "${KMIRI_BOARD:-$(dirname "$0")/..}" && pwd)
 OUT=$PWD/$(basename "$SCRIPT" .toml).kmiri
 
 # The board's machine with the process image loaded, then the script.
 {
-    sed -e '/^name = "Apps"/,/^align/ s|^align = 0x1$|align = 0x1\nfile = "'"$APP"'"|' "$BOARD/kmiri.toml"
+    sed -e "${APP:+/^name = \"Apps\"/,/^align/ s|^align = 0x1\$|align = 0x1\\nfile = \"$APP\"|}" \
+        -e 's|^screendump = "\([^/][^"]*\)"|screendump = "'"$OUT"'.\1"|' "$BOARD/kmiri.toml"
     echo
     cat "$SCRIPT"
 } > "$OUT.toml"

@@ -12,8 +12,8 @@ QEMU, KMiri models the RNG and the GPU (`kmiri.toml` puts them where QEMU
 puts them when attached without the keyboard). Under KMiri the kernel has a
 screen and LEDs (which this board draws on the screen), and no buttons (which
 it reads from the keyboard). The GPU keeps the image that QEMU's `screendump`
-would give in `screen.ppm`, next to the configuration file in use: Tock's CI
-compares the SHA-256 of that image with the expected one for the tests that
+would give in `screen.ppm` (run by `script.sh`, in `NAME.kmiri.screen.ppm` in
+the current directory): Tock's CI compares the SHA-256 of that image with the expected one for the tests that
 draw (`tools/ci/qemu-virt-ci-runner/src/boards/qemu_rv64_virt.rs`). On QEMU
 the screen of those tests is the same without the keyboard.
 
@@ -35,3 +35,34 @@ other answers.
     ../qemu_rv64_virt-kmiri/script/native.py KERNEL_ELF OUT.native.log APP.tbf \
         --device virtio-rng-device --device virtio-gpu-device
     KMIRI_BOARD=. ../qemu_rv64_virt-kmiri/script/script.sh APP.tbf SCRIPT.toml OUT.native.log
+
+
+The CI tests
+------------
+
+`ci/ci.sh [TEST ...]` runs the CI's tests of this board under KMiri, in
+directory TEST of the current directory: the CI's application, played by its
+user script, the console input the test types (`[[uart16550.input]]`, timed
+in ticks of `mtime`, 10 MHz), and the checks of the CI: its needles in the
+console output and, for the tests that draw, the SHA-256 of the screen, taken
+once the kernel waits with its process exited. A test fails if KMiri reports
+undefined behavior. It also compares the system calls with those of the
+native run (`ci/TEST.native.log`, made with `native.py` as above, with the
+test's input). The scripts are those of `../qemu_rv64_virt-kmiri/script/fixtures`
+and, for the applications only these tests run, `ci/*.toml`;
+`syscall-return.toml` is written by `script/trace2script.py` from its native
+run.
+
+Of the CI's twelve tests, `ci.sh` runs nine. It does not run `led-odd-logo`
+and `pconsole-list`, which run two processes (KMiri plays one script), nor
+`button_print`, which types on the VirtIO keyboard, which KMiri does not
+model.
+
+As the kernel is, KMiri reports undefined behavior in the seven tests whose
+process allows a buffer: tock/tock#4332 (see `script/README.md`); `led-odd`
+and `pconsole-help` pass. With that fixed, the nine pass, and their system
+calls are those of the native run except in `console` and `tock-logo`: there
+the console input, and the GPU's answer to the frame the process writes,
+come sooner in machine time than on QEMU, before the process yields to wait
+for them, and the kernel schedules the upcall before the process's `yield`
+rather than after it.

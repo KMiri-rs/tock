@@ -1,0 +1,13 @@
+QEMU RISC-V 64-bit "virt" machine, initialization complete.
+- Found VirtIO GPUDevice, enabling video output
+- Found VirtIO EntropySource device, enabling RngDriver
+- VirtIO NetworkCard device not found, disabling EthernetTapDriver
+- VirtIO Input device not found, disabling Input
+Loading processes from flash=0x80100000-0x801FFFFF into sram=0x8021BD1C-0x803FFFFF
+Looking for process binary in flash=0x80100000-0x801FFFFF
+No more processes to load: Could not find TBF header.
+Entering main loop.
+tock$ help
+Welcome to the process console.
+Valid commands are: help status list stop start fault boot terminate process kernel reset panic console-start console-stop
+tock$ 

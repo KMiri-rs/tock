@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+
+# Licensed under the Apache License, Version 2.0 or the MIT License.
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# Copyright Tock Contributors 2026.
+
+# Tock's QEMU CI tests of this board (`tools/ci/qemu-virt-ci-runner`,
+# `boards/qemu_rv64_virt.rs`) under KMiri, each application played by its
+# user script (`../../qemu_rv64_virt-kmiri/script`). A test passes when
+# KMiri reports no undefined behavior, the kernel prints the CI's needles and,
+# for the tests that draw, the screen has the CI's SHA-256. The system calls
+# are also compared with those of the native run (NAME.native.log). See
+# README.md.
+#
+# usage: ci/ci.sh [TEST ...]    (default: all those KMiri can run)
+#
+# Each test runs in directory TEST of the current directory. Environment:
+# MIRIFLAGS_EXTRA (default -Zmiri-tree-borrows), as for script.sh.
+
+set -uo pipefail
+
+CI=$(cd "$(dirname "$0")" && pwd)
+SCRIPT=$(cd "$CI/../../qemu_rv64_virt-kmiri/script" && pwd)
+FIX=$SCRIPT/fixtures
+export KMIRI_BOARD=$(cd "$CI/.." && pwd)
+export MIRIFLAGS_EXTRA=${MIRIFLAGS_EXTRA--Zmiri-tree-borrows}
+# The serial input is timed in ticks of the CLINT's mtime: 10 MHz.
+MS=10000
+
+# input AFTER DELAY_MS BYTES: what the CI types into the console, BYTES
+# DELAY_MS after the kernel printed AFTER.
+input() {
+    printf '\n[[uart16550.input]]\nafter = "%s"\ndelay = %d\nbytes = "%s"\n' "$1" $(($2 * MS)) "$3"
+}
+
+# in_order FILE NEEDLE...: the needles are in FILE, in this order.
+in_order() {
+    local rest
+    rest=$(cat "$1")
+    shift
+    for needle; do
+        case $rest in
+            *"$needle"*) rest=${rest#*"$needle"} ;;
+            *) echo "needle not found: $needle"; return 1 ;;
+        esac
+    done
+}
+
+# any_order FILE NEEDLE...
+any_order() {
+    local file=$1 needle
+    shift
+    for needle; do
+        grep -qF -- "$needle" "$file" || { echo "needle not found: $needle"; return 1; }
+    done
+}
+
+# run TEST APP SCRIPT INPUTS: plays SCRIPT with APP (empty: none) and INPUTS
+# typed into the console, in directory TEST; fails if KMiri reported undefined
+# behavior.
+run() {
+    mkdir -p "$1" && cd "$1" || return 1
+    { cat "$3"; printf '%s' "$4"; } > "$1.toml"
+    echo "== $1"
+    bash "$SCRIPT/script.sh" "$2" "$1.toml" "$CI/$1.native.log"
+    if grep -q '^error: Undefined Behavior' "$1.kmiri.err"; then
+        echo "FAIL $1: undefined behavior"
+        return 1
+    fi
+}
+
+# check TEST HASH: the run ended as it should, with the screen of HASH
+# (empty: none checked). The needles are checked before.
+check() {
+    local out=$1.kmiri
+    if ! grep -q '^error: all started CPUs are halted' "$out.err"; then
+        echo "FAIL $1: the kernel did not end waiting for an interrupt"
+        return 1
+    fi
+    if [ -n "$2" ] && [ "$(sha256sum < "$out.screen.ppm" | cut -d' ' -f1)" != "$2" ]; then
+        echo "FAIL $1: the screen is not the expected one"
+        return 1
+    fi
+    echo "PASS $1"
+}
+
+test_c_hello() {
+    run c_hello "$FIX/c_hello.tbf" "$FIX/c_hello.toml" "" &&
+        in_order c_hello.kmiri.out "Hello World!" && check c_hello ""
+}
+
+# The screen is taken 500 ms after "Entering main loop.": under KMiri, the
+# screen once the process has exited and the kernel waits.
+test_led_odd() {
+    run led-odd "$FIX/led-odd.tbf" "$CI/led-odd.toml" "" &&
+        in_order led-odd.kmiri.out "Entering main loop." &&
+        check led-odd c4d49a185592f23074ae5b83caa7d506967fbe8f93a547fa60de93bc2ddd282f
+}
+
+test_tock_logo() {
+    run tock-logo "$CI/tock-logo.tbf" "$CI/tock-logo.toml" "" &&
+        in_order tock-logo.kmiri.out "Entering main loop." &&
+        check tock-logo 4150b38c3cf468a388c0a09eb309ac8c480f692599cc0fc3e2684e0fafb5463d
+}
+
+test_console() {
+    run console "$CI/console.tbf" "$CI/console.toml" \
+        "$(input "Entering main loop." 30 a; input "Got character: 'a'" 100 R)" &&
+        in_order console.kmiri.out "Entering main loop." "Got character: 'a'" "Got character: 'R'" &&
+        check console ""
+}
+
+test_hello_pconsole() {
+    run hello-pconsole "$FIX/c_hello.tbf" "$FIX/c_hello.toml" "$(input "" 100 '\n\r')" &&
+        any_order hello-pconsole.kmiri.out "Hello World!" "tock$" && check hello-pconsole ""
+}
+
+test_pconsole_help() {
+    run pconsole-help "" "$CI/pconsole-help.toml" "$(input "" 500 'help\n\r')" &&
+        in_order pconsole-help.kmiri.out "Valid commands are: help status list stop start fault boot terminate process kernel reset panic console-start console-stop" &&
+        check pconsole-help ""
+}
+
+test_exit() {
+    run exit "$FIX/exit.tbf" "$FIX/exit.toml" "$(input "Exiting." 500 'list\n\r')" &&
+        in_order exit.kmiri.out "Testing exit." "Exiting." &&
+        in_order exit.kmiri.out "exit" "Terminated" && check exit ""
+}
+
+test_unexpected_rx() {
+    run unexpected-rx "$FIX/c_hello.tbf" "$FIX/c_hello.toml" "$(input "" 0 a)" &&
+        in_order unexpected-rx.kmiri.out "Hello World!" && check unexpected-rx ""
+}
+
+test_syscall_return() {
+    run syscall-return "$CI/syscall-return.tbf" "$CI/syscall-return.toml" "" &&
+        in_order syscall-return.kmiri.out "All tests succeeded" && check syscall-return ""
+}
+
+TESTS=(c_hello led-odd tock-logo console hello-pconsole pconsole-help exit unexpected-rx syscall-return)
+[ $# -gt 0 ] && TESTS=("$@")
+failed=0
+for t in "${TESTS[@]}"; do
+    ( "test_${t//-/_}" ) || failed=$((failed + 1))
+done
+echo "$((${#TESTS[@]} - failed)) of ${#TESTS[@]} passed"
+[ $failed -eq 0 ]

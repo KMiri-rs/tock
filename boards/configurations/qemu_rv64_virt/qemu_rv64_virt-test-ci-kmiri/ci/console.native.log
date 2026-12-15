@@ -1,0 +1,48 @@
+QEMU RISC-V 64-bit "virt" machine, initialization complete.
+- Found VirtIO GPUDevice, enabling video output
+- Found VirtIO EntropySource device, enabling RngDriver
+- VirtIO NetworkCard device not found, disabling EthernetTapDriver
+- VirtIO Input device not found, disabling Input
+Loading processes from flash=0x80100000-0x801FFFFF into sram=0x8021BD1C-0x803FFFFF
+Looking for process binary in flash=0x80100000-0x801FFFFF
+Loading: process flash=0x80100000-0x80102287 ram=0x8021BD1C-0x803FFFFF
+Loading: console [0] flash=0x80100000-0x80102288 ram=0x80300000-0x80301B0F
+Loaded process console
+Looking for process binary in flash=0x80102288-0x801FFFFF
+No more processes to load: Could not find TBF header.
+Entering main loop.
+[0] function_call @0x801000a8(0x80100080, 0x80300000, 0x1b10, 0x80300000)
+[0] memop(0, 0x80300ae8) = Success
+[0] memop(10, 0x80300800) = Success
+[0] memop(11, 0x80300ae8) = Success
+[0] read-write allow(0x1, 1, @0x803007c8, 1) = AllowReadWriteSuccess(0x0, 0)
+[0] cmd(0x1, 2, 0x1, 0x0) = Success
+[0] yield. which: WaitFor
+[0] schedule[0x1:2] @0x0(0x0, 0x1, 0x0, 0x0) = Ok(())
+[0] Yield-WaitFor: [NU] (0x0, 0x1, 0x0)
+[0] read-write allow(0x1, 1, @0x0, 0) = AllowReadWriteSuccess(0x803007c8, 1)
+[0] memop(1, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80300ae8 })
+[0] memop(1, 0x408) = SuccessPtr(CapabilityPtr { ptr: 0x80300ae8 })
+[0] read-only allow(0x1, 1, @0x80300af0, 19) = AllowReadOnlySuccess(0x0, 0)
+[0] cmd(0x1, 1, 0x13, 0x0) = Success
+Got character: 'a'
+[0] schedule[0x1:1] @0x0(0x13, 0x0, 0x0, 0x0) = Ok(())
+[0] yield. which: WaitFor
+[0] Yield-WaitFor: [NU] (0x13, 0x0, 0x0)
+[0] read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300af0, 19)
+[0] read-write allow(0x1, 1, @0x803007c8, 1) = AllowReadWriteSuccess(0x0, 0)
+[0] cmd(0x1, 2, 0x1, 0x0) = Success
+[0] yield. which: WaitFor
+tock$ [0] schedule[0x1:2] @0x0(0x0, 0x1, 0x0, 0x0) = Ok(())
+R[0] Yield-WaitFor: [NU] (0x0, 0x1, 0x0)
+[0] read-write allow(0x1, 1, @0x0, 0) = AllowReadWriteSuccess(0x803007c8, 1)
+[0] read-only allow(0x1, 1, @0x80300af0, 19) = AllowReadOnlySuccess(0x0, 0)
+[0] cmd(0x1, 1, 0x13, 0x0) = Success
+Got character: 'R'
+[0] schedule[0x1:1] @0x0(0x13, 0x0, 0x0, 0x0) = Ok(())
+[0] yield. which: WaitFor
+[0] Yield-WaitFor: [NU] (0x13, 0x0, 0x0)
+[0] read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300af0, 19)
+[0] read-write allow(0x1, 1, @0x803007c8, 1) = AllowReadWriteSuccess(0x0, 0)
+[0] cmd(0x1, 2, 0x1, 0x0) = Success
+[0] yield. which: WaitFor

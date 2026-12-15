@@ -1,0 +1,3 @@
+# The CI test pconsole-help loads no application: the kernel runs no process,
+# and there is no script to play. The test types "help" into the process
+# console (ci.sh).

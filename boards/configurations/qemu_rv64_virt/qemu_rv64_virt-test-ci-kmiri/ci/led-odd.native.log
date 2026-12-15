@@ -1,0 +1,24 @@
+QEMU RISC-V 64-bit "virt" machine, initialization complete.
+- Found VirtIO GPUDevice, enabling video output
+- Found VirtIO EntropySource device, enabling RngDriver
+- VirtIO NetworkCard device not found, disabling EthernetTapDriver
+- VirtIO Input device not found, disabling Input
+Loading processes from flash=0x80100000-0x801FFFFF into sram=0x8021BD1C-0x803FFFFF
+Looking for process binary in flash=0x80100000-0x801FFFFF
+Loading: process flash=0x80100000-0x80100F43 ram=0x8021BD1C-0x803FFFFF
+Loading: led-odd [0] flash=0x80100000-0x80100F44 ram=0x80300000-0x80301B0F
+Loaded process led-odd
+Looking for process binary in flash=0x80100F44-0x801FFFFF
+No more processes to load: Could not find TBF header.
+Entering main loop.
+[0] function_call @0x801000a8(0x80100080, 0x80300000, 0x1b10, 0x80300000)
+[0] memop(0, 0x80300ae8) = Success
+[0] memop(10, 0x80300800) = Success
+[0] memop(11, 0x80300ae8) = Success
+[0] cmd(0x2, 0, 0x0, 0x0) = SuccessU32(4)
+[0] cmd(0x2, 2, 0x0, 0x0) = Success
+[0] cmd(0x2, 1, 0x1, 0x0) = Success
+[0] cmd(0x2, 2, 0x2, 0x0) = Success
+[0] cmd(0x2, 1, 0x3, 0x0) = Success
+[0] exit(which: 0, completion_code: 0) = None
+tock$ 
