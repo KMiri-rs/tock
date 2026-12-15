@@ -25,5 +25,6 @@ native image's layout changes, the `[layout]` values in `kmiri.toml` need to
 follow (`llvm-nm` on the native `qemu_rv64_virt` image).
 
 KMiri does not execute process machine code. The board's process stand-in
-waits for upcalls; `replay/` plays a process from a recording made on QEMU
-instead (see `replay/README.md`).
+waits for upcalls; `script/` plays a process from a system call script in
+`kmiri.toml` (see `script/README.md`), and `replay/` from a recording made on
+QEMU (see `replay/README.md`).

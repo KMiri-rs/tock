@@ -207,9 +207,12 @@ fn miri_start(_argc: isize, _argv: *const *const u8) -> isize {
         // QEMU's command line (the board's Makefile) gives the hart Smepmp.
         kmiri::enable_smepmp();
         kmiri::set_process_stand_in(process_stand_in);
-        // A recording of the process on the hardware, if `kmiri.toml` loads
-        // one into the `Replay` region, replaces the stand-in above.
-        kmiri::replay::install(REPLAY_BASE as *const u8, REPLAY_SIZE);
+        // The user script of `kmiri.toml` (`[[user.step]]`), or a recording
+        // of the process on the hardware, if `kmiri.toml` loads one into the
+        // `Replay` region, replaces the stand-in above.
+        let script = kmiri::script::install();
+        let replay = kmiri::replay::install(REPLAY_BASE as *const u8, REPLAY_SIZE);
+        assert!(!(script && replay), "KMiri: both a user script and a recording");
         main();
     }
     0
