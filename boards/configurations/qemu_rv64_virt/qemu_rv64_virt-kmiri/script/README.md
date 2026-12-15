@@ -22,6 +22,11 @@ A step is
   `shims/kmiri_user.rs`). The stand-in asks the PMP, as the kernel configured
   it, whether user mode may make it; if not, the process takes the access
   fault.
+- `run = "<nanoseconds>"`: the process computes in user mode for that long.
+  The machine's time moves on, and an interrupt that became pending meanwhile
+  (one that `mie` enables) traps out of user mode, as on the hardware: the
+  process is interrupted, and the script goes on when the kernel next runs
+  it.
 
 The script is closed-loop: arguments may use what this run returned, such as
 the time the alarm gave or where `sbrk` put the heap, and `$start`..`$start.3`,
@@ -70,10 +75,16 @@ Fixtures
 TBFs and native console output made as above from this board at tock 327a022:
 `c_hello`, `exit` (prints, waits a second on the alarm, prints, exits),
 `led-odd` and `blink` (no LEDs on this board: their first command fails and
-they exit), and `c_hello-past-brk`, which writes past the process's break and
-takes a store access fault.
+they exit), `c_hello-past-brk`, which writes past the process's break and
+takes a store access fault, and `busy` (`busy.c`): it sets the alarm a second
+ahead and computes for two seconds before it waits for the alarm, so that the
+alarm's interrupt comes while the process runs (a `run` step). With
+`busy-1ms.toml`, which computes for a millisecond only, the interrupt comes
+after the process has yielded: the kernel schedules the upcall after the
+process's `yield` rather than before, the one difference from the native
+trace.
 
-At `c_hello`'s and `exit`'s first console write KMiri reports undefined
+At the first console write of `c_hello`, `exit` and `busy` KMiri reports undefined
 behavior in `kernel::processbuffer`: the buffer the process allowed is made
 into a reference from a pointer without provenance. The RISC-V system call
 path keeps the process's registers as `usize` and turns the buffer address
@@ -85,8 +96,6 @@ fixed upstream. With that fixed, their system calls are the same as natively.
 Limitations
 -----------
 
-- A `run` step (the process computing for a while, during which interrupts
-  arrive) is not modelled: the stand-in panics.
 - One process: KMiri keeps one script.
 - The process's code does not run: what the process computes from the
   kernel's results must be written into the script, as the fixtures do.

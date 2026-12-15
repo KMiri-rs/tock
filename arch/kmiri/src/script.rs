@@ -20,10 +20,14 @@
 //! PMP, as the kernel configured it, whether user mode may make it; if not,
 //! the process takes the access fault instead.
 //!
-//! Not modelled yet: a `run` step (the process computing, interrupted by the
-//! timer), and more than one process.
+//! A `run` step is the process computing in user mode for a while: the
+//! machine's time moves on, and an interrupt that became pending meanwhile
+//! traps out of user mode as on the hardware ([`user_mode_interrupt`]). The
+//! script goes on with its next step when the kernel next runs the process.
+//!
+//! Not modelled yet: more than one process.
 
-use crate::{ProcessContext, ProcessTrap, current_pmp, pmp};
+use crate::{ProcessContext, ProcessTrap, current_pmp, pmp, user_mode_interrupt};
 
 unsafe extern "Rust" {
     fn kern_miri_user_script() -> bool;
@@ -59,6 +63,11 @@ fn stand_in(process: &mut ProcessContext) -> ProcessTrap {
                 }
                 process.set_a(4, class);
                 return ProcessTrap::EnvCall;
+            }
+            2 => {
+                if let Some(mcause) = user_mode_interrupt() {
+                    return ProcessTrap::Interrupt(mcause);
+                }
             }
             3 => {
                 let [addr, len, write, ..] = out;

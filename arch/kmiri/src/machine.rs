@@ -284,6 +284,19 @@ pub fn hart_and_trap_handler_active() -> (usize, usize) {
 /// interrupted context with its interrupt flag already cleared; when this
 /// returns, the interrupted code goes on.
 extern "Rust" fn trap_entry(vector: u8) {
+    if IN_USER_MODE.load(Ordering::Relaxed) {
+        // The hart runs a process (`user_mode_interrupt`): `start_trap` finds
+        // the process's state in `mscratch` and goes to `_start_app_trap`,
+        // which has the chip disable the interrupt and returns to the kernel
+        // from `switch_to_process`. The kernel goes on with `mstatus.MIE`
+        // clear, so KMiri's interrupt flag stays cleared.
+        IN_USER_MODE.store(false, Ordering::Relaxed);
+        let mcause = MCAUSE_INTERRUPT | usize::from(vector);
+        interrupt_from_process(mcause);
+        USER_TRAP.store(mcause, Ordering::Relaxed);
+        return;
+    }
+
     // What the hardware does: `mstatus.MPIE` takes the old `MIE` (1, or the
     // interrupt would not have been taken), `MIE` is cleared (KMiri did it),
     // `MPP` is machine mode and `mcause` names the interrupt.
@@ -356,7 +369,53 @@ pub enum ProcessTrap {
     EnvCall,
     /// The process raised the exception with this code (`mcause`).
     Exception(usize),
+    /// An interrupt, with this `mcause`, trapped out of user mode
+    /// ([`user_mode_interrupt`]).
+    Interrupt(usize),
 }
+
+/// Whether the hart is in user mode, in the window of [`user_mode_interrupt`].
+static IN_USER_MODE: AtomicBool = AtomicBool::new(false);
+/// The `mcause` of the interrupt that trapped out of user mode, or 0.
+static USER_TRAP: AtomicUsize = AtomicUsize::new(0);
+
+/// What `_start_app_trap` does for an interrupt that traps out of user mode,
+/// with `mcause`: the chip disables the interrupt (in `mie`), and the kernel
+/// handles it when it next services interrupts.
+fn interrupt_from_process(mcause: usize) {
+    CSRS[MCAUSE].store(mcause, Ordering::Relaxed);
+    unsafe {
+        let hartid = kern_miri_current_cpu();
+        let flag = (&raw mut _trap_handler_active).cast::<usize>().add(hartid);
+        flag.write(1);
+        _disable_interrupt_trap_rust_from_app(mcause);
+        flag.write(0);
+    }
+}
+
+/// The process ran in user mode for a while (a `run` step of a user script):
+/// on the hardware, a machine interrupt that `mie` enables traps out of user
+/// mode as soon as it is pending, whatever `mstatus.MIE` says. Here KMiri
+/// delivers the interrupts that became pending meanwhile, as it delivers them
+/// to the kernel; the first one ends the process's run, and this returns its
+/// `mcause`. The window is a program point of its own, which an
+/// `[[irq.inject]]` entry can name.
+pub fn user_mode_interrupt() -> Option<usize> {
+    IN_USER_MODE.store(true, Ordering::Relaxed);
+    unsafe { kern_miri_irq_enable() };
+    user_mode_window();
+    unsafe { kern_miri_irq_disable() };
+    IN_USER_MODE.store(false, Ordering::Relaxed);
+    match USER_TRAP.swap(0, Ordering::Relaxed) {
+        0 => None,
+        mcause => Some(mcause),
+    }
+}
+
+/// Where the process is in user mode with KMiri's interrupts on: interrupts
+/// arrive on entry to this function.
+#[inline(never)]
+fn user_mode_window() {}
 
 /// Plays a process: runs it from its saved context until it traps.
 pub type ProcessStandIn = fn(&mut ProcessContext) -> ProcessTrap;
@@ -389,14 +448,7 @@ pub fn run_process(
     for bit in [11u8, 3, 7] {
         if enabled & (1 << bit) != 0 && unsafe { kern_miri_irq_source_is_pending(bit) } {
             let mcause = MCAUSE_INTERRUPT | usize::from(bit);
-            CSRS[MCAUSE].store(mcause, Ordering::Relaxed);
-            unsafe {
-                let hartid = kern_miri_current_cpu();
-                let flag = (&raw mut _trap_handler_active).cast::<usize>().add(hartid);
-                flag.write(1);
-                _disable_interrupt_trap_rust_from_app(mcause);
-                flag.write(0);
-            }
+            interrupt_from_process(mcause);
             return mcause;
         }
     }
@@ -414,8 +466,10 @@ pub fn run_process(
         accessible_memory_start: accessible_memory_start as usize,
         app_brk: app_brk as usize,
     };
-    // The stand-in's steps are the process's instructions up to its trap; an
-    // interrupt that becomes pending meanwhile is taken at the next switch.
+    // The stand-in's steps are the process's instructions up to its trap. An
+    // interrupt that becomes pending meanwhile traps out of user mode where
+    // the stand-in lets the process run (`user_mode_interrupt`), or else is
+    // taken at the next switch.
     let mie_flag = unsafe { kern_miri_irq_is_enabled() };
     unsafe { kern_miri_irq_disable() };
     let trap = stand_in(&mut context);
@@ -426,6 +480,8 @@ pub fn run_process(
         // `ecall` from user mode.
         ProcessTrap::EnvCall => 8,
         ProcessTrap::Exception(code) => code,
+        // `interrupt_from_process` set `mcause`.
+        ProcessTrap::Interrupt(mcause) => return mcause,
     };
     CSRS[MCAUSE].store(mcause, Ordering::Relaxed);
     mcause
