@@ -1,0 +1,51 @@
+# libtock-c's c_hello (the application of ../../replay/fixtures/c_hello.tbf)
+# as a user script: the system calls the application makes, with the bytes it
+# writes, in the order its native run shows (c_hello.native.log). Addresses
+# in its memory are relative to where the kernel put that memory ($start.1),
+# addresses in its flash relative to where the kernel started it ($start).
+# Return values: 128 Success, 134 SuccessFnptrOpaque, 135 SuccessPtrLen
+# (the 64-bit RISC-V encoding of kernel/src/utilities/arch_helpers.rs).
+
+[[user.step]]   # memop: brk, to the end of the data the C runtime sets up
+nr = 5
+args = ["0", "$start.1+0xaf8"]
+expect = "128"
+
+[[user.step]]   # memop: tell the kernel where the stack ends (for debugging)
+nr = 5
+args = ["10", "$start.1+0x800"]
+expect = "128"
+
+[[user.step]]   # memop: tell the kernel where the heap starts (for debugging)
+nr = 5
+args = ["11", "$start.1+0xaf8"]
+expect = "128"
+
+[[user.step]]   # subscribe(console, write done, upcall, its data)
+nr = 1
+args = ["1", "1", "$start+0x22e", "$start+0x7c"]
+expect = "134"
+
+[[user.step]]   # printf puts the text into its buffer
+write = "$start.1+0x800"
+data = "Hello World!\r\n"
+
+[[user.step]]   # read-only allow(console, write buffer)
+nr = 4
+args = ["1", "1", "$start.1+0x800", "14"]
+expect = "135"
+
+[[user.step]]   # command(console, write, 14 bytes)
+nr = 2
+args = ["1", "1", "14", "0"]
+expect = "128"
+
+[[user.step]]   # yield-wait: the kernel resumes the process in the upcall
+nr = 0
+args = ["1"]
+name = "done"
+expect = "14"
+
+[[user.step]]   # exit-terminate(0)
+nr = 6
+args = ["0", "0"]

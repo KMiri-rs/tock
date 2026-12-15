@@ -1,0 +1,28 @@
+# libtock-c's blink (blink.tbf) as a user script. On this board there are no
+# LEDs: the application's first command fails with NODEVICE (0 Failure, 11
+# NODEVICE) and it exits with that error (-11 as a 32-bit code).
+
+[[user.step]]   # memop: brk
+nr = 5
+args = ["0", "$start.1+0xb00"]
+expect = "128"
+
+[[user.step]]   # memop: stack end (for debugging)
+nr = 5
+args = ["10", "$start.1+0x800"]
+expect = "128"
+
+[[user.step]]   # memop: heap start (for debugging)
+nr = 5
+args = ["11", "$start.1+0xb00"]
+expect = "128"
+
+[[user.step]]   # command(LED, count)
+nr = 2
+args = ["2", "0", "0", "0"]
+name = "count"
+expect = "0"
+
+[[user.step]]   # exit-terminate(the error)
+nr = 6
+args = ["0", "0xfffffff5"]

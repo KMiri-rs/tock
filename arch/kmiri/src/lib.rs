@@ -37,7 +37,8 @@
 //!   back what was written and has no effect on the kernel.
 //! - Processes: KMiri does not execute process machine code. Where the kernel
 //!   switches to a process, a stand-in set by the board plays the process up
-//!   to its next trap ([`set_process_stand_in`]).
+//!   to its next trap ([`set_process_stand_in`]): the user script of the
+//!   KMiri config (`script`) or a recording made on QEMU (`replay`).
 
 #![cfg_attr(not(test), no_std)]
 
@@ -49,3 +50,5 @@ mod machine;
 pub use machine::*;
 #[cfg(all(miri, target_os = "none"))]
 pub mod replay;
+#[cfg(all(miri, target_os = "none"))]
+pub mod script;
