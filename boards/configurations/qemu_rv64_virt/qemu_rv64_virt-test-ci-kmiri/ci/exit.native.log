@@ -1,0 +1,49 @@
+QEMU RISC-V 64-bit "virt" machine, initialization complete.
+- Found VirtIO GPUDevice, enabling video output
+- Found VirtIO EntropySource device, enabling RngDriver
+- VirtIO NetworkCard device not found, disabling EthernetTapDriver
+- VirtIO Input device not found, disabling Input
+Loading processes from flash=0x80100000-0x801FFFFF into sram=0x8021BD1C-0x803FFFFF
+Looking for process binary in flash=0x80100000-0x801FFFFF
+Loading: process flash=0x80100000-0x8010289B ram=0x8021BD1C-0x803FFFFF
+Loading: exit [0] flash=0x80100000-0x8010289C ram=0x80300000-0x80301B27
+Loaded process exit
+Looking for process binary in flash=0x8010289C-0x801FFFFF
+No more processes to load: Could not find TBF header.
+Entering main loop.
+[0] function_call @0x801000a8(0x80100080, 0x80300000, 0x1b28, 0x80300000)
+[0] memop(0, 0x80300b00) = Success
+[0] memop(10, 0x80300800) = Success
+[0] memop(11, 0x80300b00) = Success
+[0] memop(1, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80300b00 })
+[0] memop(1, 0x408) = SuccessPtr(CapabilityPtr { ptr: 0x80300b00 })
+[0] read-only allow(0x1, 1, @0x80300b08, 14) = AllowReadOnlySuccess(0x0, 0)
+[0] cmd(0x1, 1, 0xe, 0x0) = Success
+Testing exit.
+[0] schedule[0x1:1] @0x0(0xe, 0x0, 0x0, 0x0) = Ok(())
+[0] yield. which: WaitFor
+[0] Yield-WaitFor: [NU] (0xe, 0x0, 0x0)
+[0] read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b08, 14)
+[0] cmd(0x0, 2, 0x0, 0x0) = SuccessU32(410562)
+[0] cmd(0x0, 1, 0x0, 0x0) = SuccessU32(10000000)
+[0] cmd(0x0, 1, 0x0, 0x0) = SuccessU32(10000000)
+[0] cmd(0x0, 1, 0x0, 0x0) = SuccessU32(10000000)
+[0] remove_pending_upcalls[0x0:0] = 0 upcall(s) removed
+[0] subscribe(0x0, 0, @0x80101518, 0x0) = SubscribeSuccess(0x0, 0)
+[0] cmd(0x0, 6, 0x643c2, 0x989680) = SuccessU32(10410562)
+[0] yield. which: Wait
+tock$ [0] schedule[0x0:0] @0x80101518(0x9f0af3, 0x9eda42, 0x0, 0x0) = Ok(())
+[0] function_call @0x80101518(0x9f0af3, 0x9eda42, 0x0, 0x0)
+[0] cmd(0x0, 2, 0x0, 0x0) = SuccessU32(10433895)
+[0] read-only allow(0x1, 1, @0x80300b08, 9) = AllowReadOnlySuccess(0x0, 0)
+[0] cmd(0x1, 1, 0x9, 0x0) = Success
+Exiting.
+[0] schedule[0x1:1] @0x0(0x9, 0x0, 0x0, 0x0) = Ok(())
+[0] yield. which: WaitFor
+[0] Yield-WaitFor: [NU] (0x9, 0x0, 0x0)
+[0] read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b08, 9)
+[0] exit(which: 0, completion_code: 0) = None
+list
+ PID    ShortID    Name                Quanta  Syscalls  Restarts  Grants  State
+ 0      Unique     exit                     0        22         0   0/ 7   Terminated
+tock$ 

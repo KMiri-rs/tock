@@ -63,6 +63,14 @@ into the console, `--device` attaches a VirtIO device; see `native.py
 kernel sets up other drivers, the process starts with other memory and its
 system calls get other answers.
 
+`script/trace2script.py OUT.native.log > SCRIPT.toml` writes a script from
+the native run's trace: its system calls in order, each return register
+checked against the native run, with the text of each console write taken
+from the console output. It does for applications whose behavior the trace
+shows, such as libtock-c's `tests/syscall-return`; what an application
+computes from data the trace does not show (the character it read, the
+picture it drew) must be written into the script by hand.
+
 The scripts serve other boards configured for KMiri: run natively on the other
 board's image, and run the script with `KMIRI_BOARD` set to the other board's
 directory (default: this one). See `../qemu_rv64_virt-test-ci-kmiri`.
