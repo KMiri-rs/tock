@@ -14,7 +14,7 @@
 # directory, NAME being the script's file name.
 # Environment: MIRIFLAGS_EXTRA (more Miri flags, e.g. -Zmiri-tree-borrows),
 # KMIRI_BOARD (the board configured for KMiri, default the one this script
-# is in).
+# is in), KMIRI_TARGET (its target, default riscv64imac-unknown-none-elf).
 
 set -uo pipefail
 
@@ -34,14 +34,14 @@ cd "$BOARD"
 # The board is `no_std`: `core` from the toolchain's own sysroot.
 export MIRI_SYSROOT=${MIRI_SYSROOT:-$(rustc --print sysroot)}
 MIRIFLAGS="-Zkmiri-toml=$OUT.toml -Zmiri-permissive-provenance ${MIRIFLAGS_EXTRA:-}" \
-    cargo miri run -q --target riscv64imac-unknown-none-elf \
+    cargo miri run -q --target "${KMIRI_TARGET:-riscv64imac-unknown-none-elf}" \
     --features kernel/trace_syscalls,kernel/debug_load_processes > "$OUT.out" 2> "$OUT.err"
 echo "KMiri exit status $?: $(grep -c '^error: Undefined Behavior' "$OUT.err") undefined behavior reported"
 grep -E '^error' "$OUT.err" | head -3
 grep -c '^\[kmiri user\] step [0-9]*: returned' "$OUT.err" | sed 's/^/system calls that returned to the script: /'
 
 [ -n "$NATIVE" ] || exit 0
-# As replay.sh: the kernel's trace lines, timer values left out.
+# The kernel's trace lines, timer values left out.
 norm() {
     awk '{ n = split($0, part, /\[0\] /); for (k = 2; k <= n; k++) print "[0] " part[k] }' "$1" | sed -E \
         -e 's/SuccessU32\([0-9]+\)/SuccessU32(T)/' \

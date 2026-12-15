@@ -32,22 +32,54 @@ size of its memory, its break).
 
 runs the kernel with the application loaded into flash and the script, and
 compares the kernel's system call trace (`kernel/trace_syscalls`) with that of
-the application run natively (see `../replay/README.md` for the native run),
-timer values left out.
+the application run natively, timer values left out. KMiri's output is in
+`SCRIPT.kmiri.out` and `SCRIPT.kmiri.err` in the current directory. KMiri ends
+with "all started CPUs are halted" once the process has exited and the kernel
+waits for an interrupt that no device will raise.
+
+
+The native run
+--------------
+
+Build this board natively, with the system call trace and the process loading
+messages:
+
+    cargo build --release --features kernel/trace_syscalls,kernel/debug_load_processes
+
+Build the application for `rv64imac` with flash at `0x80100080` and RAM at
+`0x80300000` (libtock-c: `make TOCK_TARGETS='rv64imac|rv64imac.0x80100080.0x80300000|0x80100080|0x80300000'`),
+then, with `qemu-system-riscv64` installed,
+
+    script/native.py ../../../../target/riscv64imac-unknown-none-elf/release/qemu_rv64_virt-kmiri OUT.native.log APP.tbf
+
+records the console output of the application run on QEMU (`--input` types
+into the console, `--device` attaches a VirtIO device; see `native.py
+--help`). Run natively on the machine KMiri models: with other devices the
+kernel sets up other drivers, the process starts with other memory and its
+system calls get other answers.
+
+The scripts serve other boards configured for KMiri: run natively on the other
+board's image, and run the script with `KMIRI_BOARD` set to the other board's
+directory (default: this one). See `../qemu_rv64_virt-test-ci-kmiri`.
 
 
 Fixtures
 --------
 
-`fixtures/` holds scripts of libtock-c (3b28e7d3) applications: `c_hello`
-(its TBF and native log are in `../replay/fixtures/`), `exit` (prints, waits a
-second on the alarm, prints, exits), `led-odd` and `blink` (no LEDs on this
-board: their first command fails and they exit), and `c_hello-past-brk`, which
-writes past the process's break and takes a store access fault.
+`fixtures/` holds scripts of libtock-c (3b28e7d3) applications, with their
+TBFs and native console output made as above from this board at tock 327a022:
+`c_hello`, `exit` (prints, waits a second on the alarm, prints, exits),
+`led-odd` and `blink` (no LEDs on this board: their first command fails and
+they exit), and `c_hello-past-brk`, which writes past the process's break and
+takes a store access fault.
 
-At `c_hello`'s and `exit`'s first console write KMiri reports the undefined
-behavior of the read-only allow buffer described in `../replay/README.md`.
-With that fixed, their system calls are the same as natively.
+At `c_hello`'s and `exit`'s first console write KMiri reports undefined
+behavior in `kernel::processbuffer`: the buffer the process allowed is made
+into a reference from a pointer without provenance. The RISC-V system call
+path keeps the process's registers as `usize` and turns the buffer address
+into a pointer with `CapabilityPtr::from(usize)`, which gives it no provenance
+(tock/tock#4332). This was foreseen in the review of tock/tock#4250 and is not
+fixed upstream. With that fixed, their system calls are the same as natively.
 
 
 Limitations
