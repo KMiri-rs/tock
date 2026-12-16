@@ -15,7 +15,7 @@ switches to a process, a stand-in set by the board plays the process up to
 its next trap.
 
 The `script` module is such a stand-in: it plays the user script of the KMiri
-config (`[[user.step]]`, the closed-loop system call scripts KMiri runs for the
+config (`[user] program`, the closed-loop system call scripts KMiri runs for the
 ports of other kernels too) and asks the PMP before each memory access of the
 script. The `pmp` module decides, as the hardware does, which
 stores the kernel's PMP configuration lets a process make; it is also built

@@ -60,9 +60,9 @@ any_order() {
 # behavior.
 run() {
     mkdir -p "$1" && cd "$1" || return 1
-    { cat "$3"; printf '%s' "$4"; } > "$1.toml"
+    cp "$3" "$1.toml" && printf '%s' "$4" > "$1.input.toml"
     echo "== $1"
-    bash "$SCRIPT/script.sh" "$2" "$1.toml" "$CI/$1.native.log"
+    KMIRI_EXTRA_TOML=$1.input.toml bash "$SCRIPT/script.sh" "$2" "$1.toml" "$CI/$1.native.log"
     if grep -q '^error: Undefined Behavior' "$1.kmiri.err"; then
         echo "FAIL $1: undefined behavior"
         return 1

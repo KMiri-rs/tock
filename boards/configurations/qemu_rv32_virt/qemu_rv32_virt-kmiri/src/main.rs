@@ -201,7 +201,7 @@ fn miri_start(_argc: isize, _argv: *const *const u8) -> isize {
         // QEMU's command line (the board's Makefile) gives the hart Smepmp.
         kmiri::enable_smepmp();
         kmiri::set_process_stand_in(process_stand_in);
-        // The user script of `kmiri.toml` (`[[user.step]]`), if it has one,
+        // The user script of `kmiri.toml` (`[user] program`), if it has one,
         // replaces the stand-in above.
         kmiri::script::install();
         main();
