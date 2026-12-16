@@ -6,43 +6,43 @@
 # QEMU (saved from its memory there). The screen driver is 0x90001; 130 is
 # SuccessU32U32 and 136 SuccessPtr.
 
-[[user.step]]   # memop: brk
+[[step]]   # memop: brk
 nr = 5
 args = ["0", "$start.1+0xbf0"]
 expect = "128"
 
-[[user.step]]   # memop: stack end (for debugging)
+[[step]]   # memop: stack end (for debugging)
 nr = 5
 args = ["10", "$start.1+0x800"]
 expect = "128"
 
-[[user.step]]   # memop: heap start (for debugging)
+[[step]]   # memop: heap start (for debugging)
 nr = 5
 args = ["11", "$start.1+0xbf0"]
 expect = "128"
 
-[[user.step]]   # command(screen, exists)
+[[step]]   # command(screen, exists)
 nr = 2
 args = ["0x90001", "0", "0", "0"]
 expect = "128"
 
-[[user.step]]   # command(screen, resolution): 128 by 64
+[[step]]   # command(screen, resolution): 128 by 64
 nr = 2
 args = ["0x90001", "23", "0", "0"]
 expect = ["130", "128", "64"]
 
-[[user.step]]   # memop: sbrk(0), where the heap ends
+[[step]]   # memop: sbrk(0), where the heap ends
 nr = 5
 args = ["1", "0"]
 name = "heap"
 expect = ["136", "$start.1+0xbf0"]
 
-[[user.step]]   # memop: sbrk(0x408), malloc's first block: the frame buffer
+[[step]]   # memop: sbrk(0x408), malloc's first block: the frame buffer
 nr = 5
 args = ["1", "0x408"]
 expect = ["136", "$heap.1"]
 
-[[user.step]]   # u8g2 draws the logo into the frame buffer
+[[step]]   # u8g2 draws the logo into the frame buffer
 write = "$heap.1+8"
 hex = """
 0000000000000000000000000000000000e02020404080000000000000000000
@@ -79,36 +79,36 @@ a2a2a2a29c8080800000ff00000000007f808080808080612222222222e300ff
 0000000000000000000000000000000000000000000000000000000000000000
 """
 
-[[user.step]]   # command(screen, set write frame): at 0, 0, 128 by 64
+[[step]]   # command(screen, set write frame): at 0, 0, 128 by 64
 nr = 2
 args = ["0x90001", "100", "0", "0x800040"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for(screen, done): the frame is set
+[[step]]   # yield-wait-for(screen, done): the frame is set
 nr = 0
 args = ["2", "0x90001", "0"]
 expect = ["0", "0", "0"]
 
-[[user.step]]   # read-only allow(screen, the frame buffer)
+[[step]]   # read-only allow(screen, the frame buffer)
 nr = 4
 args = ["0x90001", "0", "$heap.1+8", "1024"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # command(screen, write 1024 bytes)
+[[step]]   # command(screen, write 1024 bytes)
 nr = 2
 args = ["0x90001", "200", "1024", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for(screen, done): written
+[[step]]   # yield-wait-for(screen, done): written
 nr = 0
 args = ["2", "0x90001", "0"]
 expect = ["0", "0", "0"]
 
-[[user.step]]   # unallow: the kernel gives the buffer back
+[[step]]   # unallow: the kernel gives the buffer back
 nr = 4
 args = ["0x90001", "0", "0", "0"]
 expect = ["135", "$heap.1+8", "1024"]
 
-[[user.step]]   # main returns: exit-terminate(0)
+[[step]]   # main returns: exit-terminate(0)
 nr = 6
 args = ["0", "0"]

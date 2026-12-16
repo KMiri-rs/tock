@@ -4,7 +4,8 @@ Processes as system call scripts under KMiri
 KMiri interprets the kernel; it does not execute the machine code of
 processes. Where the kernel switches to a process, `kmiri::run_process` calls
 a *process stand-in*. The stand-in `kmiri::script` plays the user script of
-the KMiri config: `[[user.step]]` steps that KMiri hands out one at a time
+the KMiri config: `[[step]]` steps of a file that the config names
+(`[user] program`), which KMiri hands out one at a time
 (`kern_miri_user_step`), the same scripts KMiri runs for the user programs of
 other kernels. The process itself is the kernel's own: loaded from its TBF in
 flash, with its memory, grants and upcalls; only what the process's code

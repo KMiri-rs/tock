@@ -6,166 +6,166 @@
 # kernel put into the application's one-byte buffer (`load`), and that is
 # what the application prints. 135 is SuccessPtrLen and 136 SuccessPtr.
 
-[[user.step]]   # memop: brk
+[[step]]   # memop: brk
 nr = 5
 args = ["0", "$start.1+0xae8"]
 expect = "128"
 
-[[user.step]]   # memop: stack end (for debugging)
+[[step]]   # memop: stack end (for debugging)
 nr = 5
 args = ["10", "$start.1+0x800"]
 expect = "128"
 
-[[user.step]]   # memop: heap start (for debugging)
+[[step]]   # memop: heap start (for debugging)
 nr = 5
 args = ["11", "$start.1+0xae8"]
 expect = "128"
 
 # The first character.
 
-[[user.step]]   # read-write allow(console, read buffer): getch's buffer, on the stack
+[[step]]   # read-write allow(console, read buffer): getch's buffer, on the stack
 nr = 3
 args = ["1", "1", "$start.1+0x7c8", "1"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # command(console, read 1 byte)
+[[step]]   # command(console, read 1 byte)
 nr = 2
 args = ["1", "2", "1", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for(console, read done): status 0, 1 byte read
+[[step]]   # yield-wait-for(console, read done): status 0, 1 byte read
 nr = 0
 args = ["2", "1", "2"]
 expect = ["0", "1"]
 
-[[user.step]]   # unallow: the kernel gives the buffer back
+[[step]]   # unallow: the kernel gives the buffer back
 nr = 3
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0x7c8", "1"]
 
-[[user.step]]   # the character
+[[step]]   # the character
 load = "$start.1+0x7c8"
 size = 1
 name = "c1"
 expect = "97"
 
-[[user.step]]   # memop: sbrk(0), where the heap ends
+[[step]]   # memop: sbrk(0), where the heap ends
 nr = 5
 args = ["1", "0"]
 name = "heap"
 expect = ["136", "$start.1+0xae8"]
 
-[[user.step]]   # memop: sbrk(0x408), malloc's first block (stdout's buffer)
+[[step]]   # memop: sbrk(0x408), malloc's first block (stdout's buffer)
 nr = 5
 args = ["1", "0x408"]
 expect = ["136", "$heap.1"]
 
-[[user.step]]   # printf: "Got character: '" ...
+[[step]]   # printf: "Got character: '" ...
 write = "$heap.1+8"
 data = "Got character: '"
 
-[[user.step]]   # ... the character ...
+[[step]]   # ... the character ...
 write = "$heap.1+0x18"
 value = "$c1"
 size = 1
 
-[[user.step]]   # ... "'\n": 19 bytes
+[[step]]   # ... "'\n": 19 bytes
 write = "$heap.1+0x19"
 data = "'\n"
 
-[[user.step]]   # read-only allow(console, write buffer)
+[[step]]   # read-only allow(console, write buffer)
 nr = 4
 args = ["1", "1", "$heap.1+8", "19"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # command(console, write 19 bytes)
+[[step]]   # command(console, write 19 bytes)
 nr = 2
 args = ["1", "1", "19", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for(console, write done)
+[[step]]   # yield-wait-for(console, write done)
 nr = 0
 args = ["2", "1", "1"]
 expect = "19"
 
-[[user.step]]   # unallow
+[[step]]   # unallow
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$heap.1+8", "19"]
 
 # The second character.
 
-[[user.step]]
+[[step]]
 nr = 3
 args = ["1", "1", "$start.1+0x7c8", "1"]
 expect = ["135", "0", "0"]
 
-[[user.step]]
+[[step]]
 nr = 2
 args = ["1", "2", "1", "0"]
 expect = "128"
 
-[[user.step]]
+[[step]]
 nr = 0
 args = ["2", "1", "2"]
 expect = ["0", "1"]
 
-[[user.step]]
+[[step]]
 nr = 3
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0x7c8", "1"]
 
-[[user.step]]
+[[step]]
 load = "$start.1+0x7c8"
 size = 1
 name = "c2"
 expect = "82"
 
-[[user.step]]
+[[step]]
 write = "$heap.1+8"
 data = "Got character: '"
 
-[[user.step]]
+[[step]]
 write = "$heap.1+0x18"
 value = "$c2"
 size = 1
 
-[[user.step]]
+[[step]]
 write = "$heap.1+0x19"
 data = "'\n"
 
-[[user.step]]
+[[step]]
 nr = 4
 args = ["1", "1", "$heap.1+8", "19"]
 expect = ["135", "0", "0"]
 
-[[user.step]]
+[[step]]
 nr = 2
 args = ["1", "1", "19", "0"]
 expect = "128"
 
-[[user.step]]
+[[step]]
 nr = 0
 args = ["2", "1", "1"]
 expect = "19"
 
-[[user.step]]
+[[step]]
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$heap.1+8", "19"]
 
 # The third character, which the test does not type.
 
-[[user.step]]
+[[step]]
 nr = 3
 args = ["1", "1", "$start.1+0x7c8", "1"]
 expect = ["135", "0", "0"]
 
-[[user.step]]
+[[step]]
 nr = 2
 args = ["1", "2", "1", "0"]
 expect = "128"
 
-[[user.step]]   # the kernel does not return from this
+[[step]]   # the kernel does not return from this
 nr = 0
 args = ["2", "1", "2"]

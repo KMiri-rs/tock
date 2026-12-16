@@ -25,12 +25,14 @@ APP=${1:+$(realpath "$1")} SCRIPT=$(realpath "$2") NATIVE=${3:-}
 BOARD=$(cd "${KMIRI_BOARD:-$(dirname "$0")/..}" && pwd)
 OUT=$PWD/$(basename "$SCRIPT" .toml).kmiri
 
-# The board's machine with the process image loaded, then the script.
+# The board's machine with the process image loaded, the machine settings of
+# KMIRI_EXTRA_TOML (a file, if set: what the console receives), and the script
+# as the user program (`[user] program`).
 {
     sed -e "${APP:+/^name = \"Apps\"/,/^align/ s|^align = 0x1\$|align = 0x1\\nfile = \"$APP\"|}" \
         -e 's|^screendump = "\([^/][^"]*\)"|screendump = "'"$OUT"'.\1"|' "$BOARD/kmiri.toml"
-    echo
-    cat "$SCRIPT"
+    [ -n "${KMIRI_EXTRA_TOML:-}" ] && { echo; cat "$KMIRI_EXTRA_TOML"; }
+    grep -q '^\[\[step\]\]' "$SCRIPT" && printf '\n[user]\nprogram = "%s"\n' "$SCRIPT"
 } > "$OUT.toml"
 
 cd "$BOARD"

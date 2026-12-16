@@ -6,2833 +6,2833 @@
 # the kernel returns (`expect`) against the native run, and has the process
 # print what the application printed. 588 steps.
 
-[[user.step]]   # memop(0, 0x80300b20) = Success
+[[step]]   # memop(0, 0x80300b20) = Success
 nr = 5
 args = ["0", "$start.1+0xb20"]
 expect = "128"
 
-[[user.step]]   # memop(10, 0x80300800) = Success
+[[step]]   # memop(10, 0x80300800) = Success
 nr = 5
 args = ["0xa", "$start.1+0x800"]
 expect = "128"
 
-[[user.step]]   # memop(11, 0x80300b20) = Success
+[[step]]   # memop(11, 0x80300b20) = Success
 nr = 5
 args = ["0xb", "$start.1+0xb20"]
 expect = "128"
 
-[[user.step]]   # memop(1, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80300b20 })
+[[step]]   # memop(1, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80300b20 })
 nr = 5
 args = ["1", "0"]
 expect = ["136", "$start.1+0xb20"]
 
-[[user.step]]   # memop(1, 0x408) = SuccessPtr(CapabilityPtr { ptr: 0x80300b20 })
+[[step]]   # memop(1, 0x408) = SuccessPtr(CapabilityPtr { ptr: 0x80300b20 })
 nr = 5
 args = ["1", "0x408"]
 expect = ["136", "$start.1+0xb20"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "syscall-return test\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 20) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 20) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x14"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x14, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x14, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x14", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x14, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x14, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["20", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 20)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 20)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x14"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "cmd 0: success()\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 17) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 17) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x11"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x11, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x11, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x11", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x11, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x11, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["17", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 17)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 17)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x11"]
 
-[[user.step]]   # cmd(0xb0000, 0, 0x0, 0x0) = Success
+[[step]]   # cmd(0xb0000, 0, 0x0, 0x0) = Success
 nr = 2
 args = ["0xb0000", "0", "0", "0"]
 expect = "128"
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "cmd 1: failure(FAIL)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 21) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 21) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x15"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x15, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x15, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x15", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x15, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x15, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["21", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 21)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 21)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x15"]
 
-[[user.step]]   # cmd(0xb0000, 1, 0x0, 0x0) = Failure(FAIL)
+[[step]]   # cmd(0xb0000, 1, 0x0, 0x0) = Failure(FAIL)
 nr = 2
 args = ["0xb0000", "1", "0", "0"]
 expect = ["0", "1"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "cmd 2: failure_u32(BUSY, 0x20000001)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 37) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 37) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x25"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x25, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x25, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x25", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x25, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x25, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["37", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 37)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 37)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x25"]
 
-[[user.step]]   # cmd(0xb0000, 2, 0x0, 0x0) = FailureU32(BUSY, 536870913)
+[[step]]   # cmd(0xb0000, 2, 0x0, 0x0) = FailureU32(BUSY, 536870913)
 nr = 2
 args = ["0xb0000", "2", "0", "0"]
 expect = ["1", "2", "0x20000001"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "cmd 3: failure_u32_u32(NOMEM, 0x30000001, 0x30000002)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 54) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 54) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x36"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x36, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x36, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x36", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x36, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x36, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["54", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 54)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 54)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x36"]
 
-[[user.step]]   # cmd(0xb0000, 3, 0x0, 0x0) = FailureU32U32(NOMEM, 805306369, 805306370)
+[[step]]   # cmd(0xb0000, 3, 0x0, 0x0) = FailureU32U32(NOMEM, 805306369, 805306370)
 nr = 2
 args = ["0xb0000", "3", "0", "0"]
 expect = ["2", "9", "0x30000001", "0x30000002"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "cmd 4: failure_u64(INVAL, 0x4000000000000001)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 46) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 46) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x2e"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x2e, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x2e, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x2e", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x2e, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x2e, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["46", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 46)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 46)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x2e"]
 
-[[user.step]]   # cmd(0xb0000, 4, 0x0, 0x0) = FailureU64(INVAL, 4611686018427387905)
+[[step]]   # cmd(0xb0000, 4, 0x0, 0x0) = FailureU64(INVAL, 4611686018427387905)
 nr = 2
 args = ["0xb0000", "4", "0", "0"]
 expect = ["3", "6", "0x4000000000000001"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "cmd 5: success()\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 17) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 17) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x11"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x11, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x11, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x11", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x11, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x11, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["17", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 17)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 17)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x11"]
 
-[[user.step]]   # cmd(0xb0000, 5, 0x0, 0x0) = Success
+[[step]]   # cmd(0xb0000, 5, 0x0, 0x0) = Success
 nr = 2
 args = ["0xb0000", "5", "0", "0"]
 expect = "128"
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "cmd 6: success_u32(0x60000001)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 31) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 31) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x1f"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x1f, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x1f, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x1f", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x1f, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x1f, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["31", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 31)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 31)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x1f"]
 
-[[user.step]]   # cmd(0xb0000, 6, 0x0, 0x0) = SuccessU32(1610612737)
+[[step]]   # cmd(0xb0000, 6, 0x0, 0x0) = SuccessU32(1610612737)
 nr = 2
 args = ["0xb0000", "6", "0", "0"]
 expect = ["129", "0x60000001"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "cmd 7: success_u32_u32(0x70000001, 0x70000002)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 47) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 47) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x2f"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x2f, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x2f, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x2f", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x2f, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x2f, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["47", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 47)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 47)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x2f"]
 
-[[user.step]]   # cmd(0xb0000, 7, 0x0, 0x0) = SuccessU32U32(1879048193, 1879048194)
+[[step]]   # cmd(0xb0000, 7, 0x0, 0x0) = SuccessU32U32(1879048193, 1879048194)
 nr = 2
 args = ["0xb0000", "7", "0", "0"]
 expect = ["130", "0x70000001", "0x70000002"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "cmd 8: success_u64(0x8000000000000001)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 39) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 39) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x27"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x27, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x27, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x27", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x27, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x27, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["39", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 39)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 39)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x27"]
 
-[[user.step]]   # cmd(0xb0000, 8, 0x0, 0x0) = SuccessU64(9223372036854775809)
+[[step]]   # cmd(0xb0000, 8, 0x0, 0x0) = SuccessU64(9223372036854775809)
 nr = 2
 args = ["0xb0000", "8", "0", "0"]
 expect = ["131", "0x8000000000000001"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "cmd 9: success_u32_u32_u32(0x90000001, 0x90000002, 0x90000003)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 63) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 63) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x3f"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x3f, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x3f, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x3f", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3f, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3f, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["63", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 63)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 63)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x3f"]
 
-[[user.step]]   # cmd(0xb0000, 9, 0x0, 0x0) = SuccessU32U32U32(2415919105, 2415919106, 2415919107)
+[[step]]   # cmd(0xb0000, 9, 0x0, 0x0) = SuccessU32U32U32(2415919105, 2415919106, 2415919107)
 nr = 2
 args = ["0xb0000", "9", "0", "0"]
 expect = ["132", "0x90000001", "0x90000002", "0x90000003"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "cmd 10: success_u32_u64(0xA0000001, 0xA000000000000002)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 56) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 56) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x38"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x38, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x38, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x38", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x38, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x38, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["56", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 56)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 56)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x38"]
 
-[[user.step]]   # cmd(0xb0000, 10, 0x0, 0x0) = SuccessU32U64(2684354561, 11529215046068469762)
+[[step]]   # cmd(0xb0000, 10, 0x0, 0x0) = SuccessU32U64(2684354561, 11529215046068469762)
 nr = 2
 args = ["0xb0000", "0xa", "0", "0"]
 expect = ["133", "0xa0000001", "0xa000000000000002"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_ro success (first call, expect prev ptr=0 len=0)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 55) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 55) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x37"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x37, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x37, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x37", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x37, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x37, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["55", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 55)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 55)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x37"]
 
-[[user.step]]   # read-only allow(0xb0000, 0, @0x803008d0, 16) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0xb0000, 0, @0x803008d0, 16) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["0xb0000", "0", "$start.1+0x8d0", "0x10"]
 expect = ["135", "0", "0"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_ro success (second call, expect prev ptr=ro_buf len=16)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 62) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 62) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x3e"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x3e, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x3e, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x3e", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3e, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3e, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["62", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 62)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 62)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x3e"]
 
-[[user.step]]   # read-only allow(0xb0000, 0, @0x803008d0, 16) = AllowReadOnlySuccess(0x803008d0, 16)
+[[step]]   # read-only allow(0xb0000, 0, @0x803008d0, 16) = AllowReadOnlySuccess(0x803008d0, 16)
 nr = 4
 args = ["0xb0000", "0", "$start.1+0x8d0", "0x10"]
 expect = ["135", "$start.1+0x8d0", "0x10"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_ro failure (invalid ptr 0x90, expect INVAL ptr=0x90 size=4)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 66) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 66) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x42"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x42, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x42, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x42", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x42, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x42, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["66", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 66)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 66)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x42"]
 
-[[user.step]]   # read-only allow(0xb0000, 0, @0x90, 4) = AllowReadOnlyFailure(INVAL, 0x90, 4)
+[[step]]   # read-only allow(0xb0000, 0, @0x90, 4) = AllowReadOnlyFailure(INVAL, 0x90, 4)
 nr = 4
 args = ["0xb0000", "0", "0x90", "4"]
 expect = ["5", "6", "0x90", "4"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_ro failure (invalid ptr 0x9000000000000000, expect INVAL ptr=0x9000000000000000 size=4)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 94) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 94) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x5e"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x5e, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x5e, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x5e", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x5e, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x5e, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["94", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 94)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 94)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x5e"]
 
-[[user.step]]   # read-only allow(0xb0000, 0, @0x9000000000000000, 4) = AllowReadOnlyFailure(INVAL, 0x9000000000000000, 4)
+[[step]]   # read-only allow(0xb0000, 0, @0x9000000000000000, 4) = AllowReadOnlyFailure(INVAL, 0x9000000000000000, 4)
 nr = 4
 args = ["0xb0000", "0", "0x9000000000000000", "4"]
 expect = ["5", "6", "0x9000000000000000", "4"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_rw success (first call, expect prev ptr=0 len=0)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 55) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 55) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x37"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x37, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x37, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x37", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x37, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x37, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["55", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 55)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 55)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x37"]
 
-[[user.step]]   # read-write allow(0xb0000, 0, @0x803008c0, 16) = AllowReadWriteSuccess(0x0, 0)
+[[step]]   # read-write allow(0xb0000, 0, @0x803008c0, 16) = AllowReadWriteSuccess(0x0, 0)
 nr = 3
 args = ["0xb0000", "0", "$start.1+0x8c0", "0x10"]
 expect = ["135", "0", "0"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_rw success (second call, expect prev ptr=rw_buf len=16)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 62) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 62) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x3e"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x3e, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x3e, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x3e", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3e, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3e, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["62", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 62)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 62)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x3e"]
 
-[[user.step]]   # read-write allow(0xb0000, 0, @0x803008c0, 16) = AllowReadWriteSuccess(0x803008c0, 16)
+[[step]]   # read-write allow(0xb0000, 0, @0x803008c0, 16) = AllowReadWriteSuccess(0x803008c0, 16)
 nr = 3
 args = ["0xb0000", "0", "$start.1+0x8c0", "0x10"]
 expect = ["135", "$start.1+0x8c0", "0x10"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_rw failure (invalid ptr 0x90, expect INVAL ptr=0x90 size=4)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 66) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 66) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x42"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x42, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x42, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x42", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x42, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x42, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["66", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 66)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 66)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x42"]
 
-[[user.step]]   # read-write allow(0xb0000, 0, @0x90, 4) = AllowReadWriteFailure(INVAL, 0x90, 4)
+[[step]]   # read-write allow(0xb0000, 0, @0x90, 4) = AllowReadWriteFailure(INVAL, 0x90, 4)
 nr = 3
 args = ["0xb0000", "0", "0x90", "4"]
 expect = ["5", "6", "0x90", "4"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_rw failure (invalid ptr 0xa000000000000000, expect INVAL ptr=0xa000000000000000 size=4)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 94) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 94) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x5e"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x5e, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x5e, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x5e", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x5e, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x5e, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["94", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 94)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 94)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x5e"]
 
-[[user.step]]   # read-write allow(0xb0000, 0, @0xa000000000000000, 4) = AllowReadWriteFailure(INVAL, 0xa000000000000000, 4)
+[[step]]   # read-write allow(0xb0000, 0, @0xa000000000000000, 4) = AllowReadWriteFailure(INVAL, 0xa000000000000000, 4)
 nr = 3
 args = ["0xb0000", "0", "0xa000000000000000", "4"]
 expect = ["5", "6", "0xa000000000000000", "4"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_ur success (first call, expect prev ptr=0 len=0)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 55) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 55) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x37"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x37, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x37, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x37", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x37, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x37, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["55", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 55)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 55)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x37"]
 
-[[user.step]]   # userspace readable allow(0xb0000, 0, @0x803008b0, 16) = UserspaceReadableAllowSuccess(0x0, 0)
+[[step]]   # userspace readable allow(0xb0000, 0, @0x803008b0, 16) = UserspaceReadableAllowSuccess(0x0, 0)
 nr = 7
 args = ["0xb0000", "0", "$start.1+0x8b0", "0x10"]
 expect = ["135", "0", "0"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_ur success (second call, expect prev ptr=ur_buf len=16)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 62) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 62) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x3e"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x3e, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x3e, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x3e", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3e, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3e, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["62", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 62)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 62)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x3e"]
 
-[[user.step]]   # userspace readable allow(0xb0000, 0, @0x803008b0, 16) = UserspaceReadableAllowSuccess(0x803008b0, 16)
+[[step]]   # userspace readable allow(0xb0000, 0, @0x803008b0, 16) = UserspaceReadableAllowSuccess(0x803008b0, 16)
 nr = 7
 args = ["0xb0000", "0", "$start.1+0x8b0", "0x10"]
 expect = ["135", "$start.1+0x8b0", "0x10"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_ur failure (invalid ptr 0x90, expect INVAL ptr=0x90 size=4)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 66) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 66) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x42"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x42, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x42, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x42", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x42, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x42, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["66", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 66)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 66)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x42"]
 
-[[user.step]]   # userspace readable allow(0xb0000, 0, @0x90, 4) = UserspaceReadableAllowFailure(INVAL, 0x90, 4)
+[[step]]   # userspace readable allow(0xb0000, 0, @0x90, 4) = UserspaceReadableAllowFailure(INVAL, 0x90, 4)
 nr = 7
 args = ["0xb0000", "0", "0x90", "4"]
 expect = ["5", "6", "0x90", "4"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_ur failure (invalid ptr 0xb000000000000000, expect INVAL ptr=0xb000000000000000 size=4)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 94) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 94) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x5e"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x5e, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x5e, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x5e", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x5e, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x5e, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["94", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 94)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 94)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x5e"]
 
-[[user.step]]   # userspace readable allow(0xb0000, 0, @0xb000000000000000, 4) = UserspaceReadableAllowFailure(INVAL, 0xb000000000000000, 4)
+[[step]]   # userspace readable allow(0xb0000, 0, @0xb000000000000000, 4) = UserspaceReadableAllowFailure(INVAL, 0xb000000000000000, 4)
 nr = 7
 args = ["0xb0000", "0", "0xb000000000000000", "4"]
 expect = ["5", "6", "0xb000000000000000", "4"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "subscribe success (first call, expect prev cb=NULL data=NULL)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 62) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 62) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x3e"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x3e, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x3e, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x3e", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3e, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3e, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["62", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 62)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 62)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x3e"]
 
-[[user.step]]   # subscribe(0xb0000, 0, @0x801000fc, 0x0) = SubscribeSuccess(0x0, 0)
+[[step]]   # subscribe(0xb0000, 0, @0x801000fc, 0x0) = SubscribeSuccess(0x0, 0)
 nr = 1
 args = ["0xb0000", "0", "$start+0x7c", "0"]
 expect = ["134", "0", "0"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "subscribe success (second call, expect prev cb=dummy_upcall data=NULL)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 71) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 71) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x47"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x47, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x47, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x47", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x47, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x47, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["71", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 71)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 71)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x47"]
 
-[[user.step]]   # subscribe(0xb0000, 0, @0x801000fc, 0x0) = SubscribeSuccess(0x801000fc, 0)
+[[step]]   # subscribe(0xb0000, 0, @0x801000fc, 0x0) = SubscribeSuccess(0x801000fc, 0)
 nr = 1
 args = ["0xb0000", "0", "$start+0x7c", "0"]
 expect = ["134", "$start+0x7c", "0"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "subscribe failure (invalid fn ptr 0x90, expect INVAL cb=0x90 data=0xfffffffffffffffe)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 86) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 86) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x56"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x56, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x56, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x56", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x56, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x56, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["86", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 86)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 86)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x56"]
 
-[[user.step]]   # subscribe(0xb0000, 0, @0x90, 0xfffffffffffffffe) = SubscribeFailure(INVAL, 0x90, 18446744073709551614)
+[[step]]   # subscribe(0xb0000, 0, @0x90, 0xfffffffffffffffe) = SubscribeFailure(INVAL, 0x90, 18446744073709551614)
 nr = 1
 args = ["0xb0000", "0", "0x90", "0xfffffffffffffffe"]
 expect = ["4", "6", "0x90", "0xfffffffffffffffe"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "subscribe failure (invalid fn ptr 0xc000000000000000, expect INVAL cb=0xc000000000000000 data=0xfffffffffffffffe)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 114) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 114) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x72"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x72, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x72, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x72", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x72, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x72, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["114", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 114)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 114)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x72"]
 
-[[user.step]]   # subscribe(0xb0000, 0, @0xc000000000000000, 0xfffffffffffffffe) = SubscribeFailure(INVAL, 0xc000000000000000, 18446744073709551614)
+[[step]]   # subscribe(0xb0000, 0, @0xc000000000000000, 0xfffffffffffffffe) = SubscribeFailure(INVAL, 0xc000000000000000, 18446744073709551614)
 nr = 1
 args = ["0xb0000", "0", "0xc000000000000000", "0xfffffffffffffffe"]
 expect = ["4", "6", "0xc000000000000000", "0xfffffffffffffffe"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "command: non-existent driver\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 29) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 29) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x1d"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x1d, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x1d, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x1d", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x1d, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x1d, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["29", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 29)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 29)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x1d"]
 
-[[user.step]]   # cmd(0xf9876101, 0, 0x0, 0x0) = Failure(NODEVICE)
+[[step]]   # cmd(0xf9876101, 0, 0x0, 0x0) = Failure(NODEVICE)
 nr = 2
 args = ["0xf9876101", "0", "0", "0"]
 expect = ["0", "11"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_ro: non-existent driver\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 30) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 30) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x1e"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x1e, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x1e, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x1e", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x1e, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x1e, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["30", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 30)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 30)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x1e"]
 
-[[user.step]]   # read-only allow(0xf9876101, 0, @0x0, 0) = AllowReadOnlyFailure(NODEVICE, 0x0, 0)
+[[step]]   # read-only allow(0xf9876101, 0, @0x0, 0) = AllowReadOnlyFailure(NODEVICE, 0x0, 0)
 nr = 4
 args = ["0xf9876101", "0", "0", "0"]
 expect = ["5", "11", "0", "0"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_rw: non-existent driver\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 30) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 30) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x1e"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x1e, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x1e, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x1e", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x1e, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x1e, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["30", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 30)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 30)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x1e"]
 
-[[user.step]]   # read-write allow(0xf9876101, 0, @0x0, 0) = AllowReadWriteFailure(NODEVICE, 0x0, 0)
+[[step]]   # read-write allow(0xf9876101, 0, @0x0, 0) = AllowReadWriteFailure(NODEVICE, 0x0, 0)
 nr = 3
 args = ["0xf9876101", "0", "0", "0"]
 expect = ["5", "11", "0", "0"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_ur: non-existent driver\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 30) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 30) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x1e"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x1e, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x1e, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x1e", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x1e, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x1e, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["30", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 30)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 30)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x1e"]
 
-[[user.step]]   # userspace readable allow(0xf9876101, 0, @0x0, 0) = UserspaceReadableAllowFailure(NODEVICE, 0x0, 0)
+[[step]]   # userspace readable allow(0xf9876101, 0, @0x0, 0) = UserspaceReadableAllowFailure(NODEVICE, 0x0, 0)
 nr = 7
 args = ["0xf9876101", "0", "0", "0"]
 expect = ["5", "11", "0", "0"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "subscribe: non-existent driver\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 31) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 31) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x1f"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x1f, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x1f, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x1f", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x1f, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x1f, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["31", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 31)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 31)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x1f"]
 
-[[user.step]]   # subscribe(0xf9876101, 0, @0x0, 0x0) = SubscribeFailure(NODEVICE, 0x0, 0)
+[[step]]   # subscribe(0xf9876101, 0, @0x0, 0x0) = SubscribeFailure(NODEVICE, 0x0, 0)
 nr = 1
 args = ["0xf9876101", "0", "0", "0"]
 expect = ["4", "11", "0", "0"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "command: unknown command number 99 (expect NOSUPPORT)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 54) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 54) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x36"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x36, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x36, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x36", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x36, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x36, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["54", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 54)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 54)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x36"]
 
-[[user.step]]   # cmd(0xb0000, 99, 0x0, 0x0) = Failure(NOSUPPORT)
+[[step]]   # cmd(0xb0000, 99, 0x0, 0x0) = Failure(NOSUPPORT)
 nr = 2
 args = ["0xb0000", "0x63", "0", "0"]
 expect = ["0", "10"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "subscribe: unknown subscribe number 9 (expect NOSUPPORT cb=dummy_upcall data=0x1234)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 85) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 85) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x55"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x55, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x55, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x55", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x55, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x55, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["85", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 85)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 85)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x55"]
 
-[[user.step]]   # subscribe(0xb0000, 9, @0x801000fc, 0x1234) = SubscribeFailure(NOSUPPORT, 0x801000fc, 4660)
+[[step]]   # subscribe(0xb0000, 9, @0x801000fc, 0x1234) = SubscribeFailure(NOSUPPORT, 0x801000fc, 4660)
 nr = 1
 args = ["0xb0000", "9", "$start+0x7c", "0x1234"]
 expect = ["4", "10", "$start+0x7c", "0x1234"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_ro: unknown allow number 9 (expect NOSUPPORT ptr=ro_buf size=16)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 71) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 71) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x47"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x47, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x47, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x47", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x47, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x47, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["71", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 71)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 71)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x47"]
 
-[[user.step]]   # read-only allow(0xb0000, 9, @0x803008d0, 16) = AllowReadOnlyFailure(NOSUPPORT, 0x803008d0, 16)
+[[step]]   # read-only allow(0xb0000, 9, @0x803008d0, 16) = AllowReadOnlyFailure(NOSUPPORT, 0x803008d0, 16)
 nr = 4
 args = ["0xb0000", "9", "$start.1+0x8d0", "0x10"]
 expect = ["5", "10", "$start.1+0x8d0", "0x10"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_rw: unknown allow number 9 (expect NOSUPPORT ptr=rw_buf size=16)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 71) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 71) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x47"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x47, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x47, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x47", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x47, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x47, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["71", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 71)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 71)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x47"]
 
-[[user.step]]   # read-write allow(0xb0000, 9, @0x803008c0, 16) = AllowReadWriteFailure(NOSUPPORT, 0x803008c0, 16)
+[[step]]   # read-write allow(0xb0000, 9, @0x803008c0, 16) = AllowReadWriteFailure(NOSUPPORT, 0x803008c0, 16)
 nr = 3
 args = ["0xb0000", "9", "$start.1+0x8c0", "0x10"]
 expect = ["5", "10", "$start.1+0x8c0", "0x10"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "allow_ur: unsupported which 9 (expect NOSUPPORT ptr=ur_buf size=16)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 68) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 68) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x44"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x44, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x44, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x44", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x44, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x44, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["68", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 68)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 68)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x44"]
 
-[[user.step]]   # userspace readable allow(0xb0000, 9, @0x803008b0, 16) = UserspaceReadableAllowFailure(NOSUPPORT, 0x803008b0, 16)
+[[step]]   # userspace readable allow(0xb0000, 9, @0x803008b0, 16) = UserspaceReadableAllowFailure(NOSUPPORT, 0x803008b0, 16)
 nr = 7
 args = ["0xb0000", "9", "$start.1+0x8b0", "0x10"]
 expect = ["5", "10", "$start.1+0x8b0", "0x10"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "memop 2: app RAM start (expect success, nonzero)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 49) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 49) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x31"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x31, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x31, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x31", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x31, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x31, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["49", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 49)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 49)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x31"]
 
-[[user.step]]   # memop(2, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80300000 })
+[[step]]   # memop(2, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80300000 })
 nr = 5
 args = ["2", "0"]
 expect = ["136", "$start.1"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "memop 3: app RAM end (expect success, > RAM start)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 51) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 51) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x33"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x33, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x33, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x33", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x33, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x33, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["51", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 51)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 51)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x33"]
 
-[[user.step]]   # memop(3, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80301b48 })
+[[step]]   # memop(3, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80301b48 })
 nr = 5
 args = ["3", "0"]
 expect = ["136", "$start.1+0x1b48"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "memop 1: sbrk(0) current break (expect success, RAM start <= brk <= RAM end)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 77) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 77) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x4d"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x4d, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x4d, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x4d", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x4d, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x4d, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["77", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 77)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 77)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x4d"]
 
-[[user.step]]   # memop(1, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80300f28 })
+[[step]]   # memop(1, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80300f28 })
 nr = 5
 args = ["1", "0"]
 expect = ["136", "$start.1+0xf28"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "memop 0: brk(current break) no-op (expect success, no value)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 61) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 61) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x3d"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x3d, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x3d, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x3d", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3d, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3d, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["61", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 61)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 61)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x3d"]
 
-[[user.step]]   # memop(0, 0x80300f28) = Success
+[[step]]   # memop(0, 0x80300f28) = Success
 nr = 5
 args = ["0", "$start.1+0xf28"]
 expect = "128"
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "memop 6: grant region start (expect success, brk <= grant start <= RAM end)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 76) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 76) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x4c"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x4c, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x4c, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x4c", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x4c, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x4c, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["76", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 76)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 76)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x4c"]
 
-[[user.step]]   # memop(6, 0x0) = SuccessAddr(2150634048)
+[[step]]   # memop(6, 0x0) = SuccessAddr(2150634048)
 nr = 5
 args = ["6", "0"]
 expect = ["137", "$start.1+0x1240"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "memop 4: app flash start (expect success, nonzero)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 51) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 51) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x33"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x33, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x33, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x33", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x33, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x33, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["51", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 51)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 51)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x33"]
 
-[[user.step]]   # memop(4, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80100000 })
+[[step]]   # memop(4, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80100000 })
 nr = 5
 args = ["4", "0"]
 expect = ["136", "0x80100000"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "memop 5: app flash end (expect success, > flash start)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 55) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 55) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x37"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x37, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x37, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x37", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x37, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x37, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["55", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 55)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 55)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x37"]
 
-[[user.step]]   # memop(5, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80104e28 })
+[[step]]   # memop(5, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80104e28 })
 nr = 5
 args = ["5", "0"]
 expect = ["136", "$start+0x4da8"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "memop 7: number of writeable flash regions (expect success)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 60) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 60) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x3c"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x3c, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x3c, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x3c", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3c, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3c, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["60", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 60)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 60)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x3c"]
 
-[[user.step]]   # memop(7, 0x0) = SuccessU32(0)
+[[step]]   # memop(7, 0x0) = SuccessU32(0)
 nr = 5
 args = ["7", "0"]
 expect = ["129", "0"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "memop 8: writeable flash region start, bad index 0 (expect FAIL)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 65) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 65) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x41"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x41, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x41, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x41", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x41, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x41, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["65", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 65)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 65)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x41"]
 
-[[user.step]]   # memop(8, 0x0) = Failure(FAIL)
+[[step]]   # memop(8, 0x0) = Failure(FAIL)
 nr = 5
 args = ["8", "0"]
 expect = ["0", "1"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "memop 9: writeable flash region end, bad index 0 (expect FAIL)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 63) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 63) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x3f"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x3f, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x3f, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x3f", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3f, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3f, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["63", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 63)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 63)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x3f"]
 
-[[user.step]]   # memop(9, 0x0) = Failure(FAIL)
+[[step]]   # memop(9, 0x0) = Failure(FAIL)
 nr = 5
 args = ["9", "0"]
 expect = ["0", "1"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "memop 0: brk(0) below app RAM (expect NOMEM)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 45) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 45) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x2d"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x2d, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x2d, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x2d", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x2d, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x2d, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["45", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 45)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 45)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x2d"]
 
-[[user.step]]   # memop(0, 0x0) = Failure(NOMEM)
+[[step]]   # memop(0, 0x0) = Failure(NOMEM)
 nr = 5
 args = ["0", "0"]
 expect = ["0", "9"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "memop 1: sbrk(0x70000000) past end of app RAM (expect NOMEM)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 61) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 61) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x3d"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x3d, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x3d, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x3d", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3d, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x3d, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["61", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 61)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 61)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x3d"]
 
-[[user.step]]   # memop(1, 0x70000000) = Failure(NOMEM)
+[[step]]   # memop(1, 0x70000000) = Failure(NOMEM)
 nr = 5
 args = ["1", "0x70000000"]
 expect = ["0", "9"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "memop 99: unknown operation (expect NOSUPPORT)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 47) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 47) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x2f"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x2f, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x2f, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x2f", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x2f, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x2f, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["47", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 47)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 47)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x2f"]
 
-[[user.step]]   # memop(99, 0x0) = Failure(NOSUPPORT)
+[[step]]   # memop(99, 0x0) = Failure(NOSUPPORT)
 nr = 5
 args = ["0x63", "0"]
 expect = ["0", "10"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "yield-no-wait: no upcall pending (expect return 0)\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 51) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 51) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x33"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x33, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x33, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x33", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x33, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x33, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["51", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 51)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 51)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x33"]
 
-[[user.step]]   # yield-no-wait, result byte on the stack
+[[step]]   # yield-no-wait, result byte on the stack
 nr = 0
 args = ["0", "$start.1+0x7f0"]
 
-[[user.step]]   # no upcall ran
+[[step]]   # no upcall ran
 check = "$start.1+0x7f0"
 hex = "00"
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "  SUCCESS\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 10) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0xa"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0xa, 0x0) = Success
 nr = 2
 args = ["1", "1", "0xa", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0xa, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["10", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 10)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0xa"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "done\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 5) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 5) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "5"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x5, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x5, 0x0) = Success
 nr = 2
 args = ["1", "1", "5", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x5, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x5, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["5", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 5)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 5)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "5"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "51/51 tests passed\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 19) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 19) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x13"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x13, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x13, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x13", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x13, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x13, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["19", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 19)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 19)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x13"]
 
-[[user.step]]
+[[step]]
 write = "$start.1+0xb28"
 data = "All tests succeeded\n"
 
-[[user.step]]   # read-only allow(0x1, 1, @0x80300b28, 20) = AllowReadOnlySuccess(0x0, 0)
+[[step]]   # read-only allow(0x1, 1, @0x80300b28, 20) = AllowReadOnlySuccess(0x0, 0)
 nr = 4
 args = ["1", "1", "$start.1+0xb28", "0x14"]
 expect = ["135", "0", "0"]
 
-[[user.step]]   # cmd(0x1, 1, 0x14, 0x0) = Success
+[[step]]   # cmd(0x1, 1, 0x14, 0x0) = Success
 nr = 2
 args = ["1", "1", "0x14", "0"]
 expect = "128"
 
-[[user.step]]   # yield-wait-for Yield-WaitFor: [NU] (0x14, 0x0, 0x0)
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x14, 0x0, 0x0)
 nr = 0
 args = ["2", "0x1", "1"]
 expect = ["20", "0", "0"]
 
-[[user.step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 20)
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300b28, 20)
 nr = 4
 args = ["1", "1", "0", "0"]
 expect = ["135", "$start.1+0xb28", "0x14"]
 
-[[user.step]]   # exit(which: 0, completion_code: 0) = None
+[[step]]   # exit(which: 0, completion_code: 0) = None
 nr = 6
 args = ["0", "0"]

@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 # Copyright Tock Contributors 2026.
 
-"""Writes a user script (`[[user.step]]`) from a native run's system call
+"""Writes a user script (`[[step]]` tables, a program file for `[user] program`) from a native run's system call
 trace (`trace_syscalls`): the system calls the process made, in order, with
 the return registers checked against those of the native run.
 
@@ -133,7 +133,7 @@ def main():
     print("# Written by trace2script.py from %s: %d steps." % (sys.argv[1].split("/")[-1], len(steps)))
     for s in steps:
         print()
-        print("[[user.step]]" + ("   # " + s["comment"] if "comment" in s else ""))
+        print("[[step]]" + ("   # " + s["comment"] if "comment" in s else ""))
         if "nr" in s:
             print("nr = %d" % s["nr"])
             print("args = [%s]" % ", ".join('"%s"' % a for a in s["args"]))
