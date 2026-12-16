@@ -3,7 +3,7 @@
 // Copyright Tock Contributors 2026.
 
 //! A process stand-in that plays the user script of the KMiri config: the
-//! `[[user.step]]` steps that KMiri hands out one by one through
+//! steps of `[user] program` that KMiri hands out one by one through
 //! `kern_miri_user_step`, as it does for the ports of other kernels.
 //!
 //! The script is closed-loop: a step may use what earlier system calls
