@@ -62,10 +62,13 @@ irq = 10
 
 # The eight VirtIO MMIO transports of QEMU's `virt`. The board's Makefile
 # attaches an RNG, a keyboard and a GPU, which QEMU puts in the last three
-# transports, the first device in the last. KMiri models no keyboard: the RNG
-# and the GPU are in the last two, as on QEMU with `-device virtio-rng-device
-# -device virtio-gpu-device`, so the kernel finds a screen and LEDs, and no
-# buttons. Transport N (from 0) interrupts on PLIC source N + 1.
+# transports, the first device in the last. Here the RNG and the GPU are in
+# the last two, as on QEMU with `-device virtio-rng-device -device
+# virtio-gpu-device`, so the kernel finds a screen and LEDs, and no buttons.
+# The CI test that types on the keyboard adds it (`ci/ci.sh`): the kernel's
+# keyboard driver gives the event queue 3 entries, which KMiri reports (the
+# size of a split virtqueue is a power of 2), so with the keyboard the kernel
+# stops while it starts. Transport N (from 0) interrupts on PLIC source N + 1.
 [[virtio_mmio_empty]]
 base_addr = 0x10001000
 [[virtio_mmio_empty]]

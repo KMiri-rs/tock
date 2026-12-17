@@ -1,0 +1,142 @@
+# libtock-c's tests/button_print (button_print.tbf) as a user script, written
+# by script/trace2script.py from its native run (button_print.native.log), with
+# the upcalls' arguments checked: the application prints "[TEST] Button Press",
+# subscribes to the presses of button 0 and waits. The CI test types the up
+# arrow on the VirtIO keyboard, which the board makes button 0: the key going
+# down and going up are two upcalls, (button 0, pressed) and (button 0,
+# released), each with the user data the application subscribed with
+# ($start+0x7c).
+# The application prints the press and ignores the release, and then waits
+# for ever: the run ends with the process waiting. 135 is SuccessPtrLen and
+# 136 SuccessPtr.
+
+[[step]]   # memop(0, 0x80300ae8) = Success
+nr = 5
+args = ["0", "$start.1+0xae8"]
+expect = "128"
+
+[[step]]   # memop(10, 0x80300800) = Success
+nr = 5
+args = ["0xa", "$start.1+0x800"]
+expect = "128"
+
+[[step]]   # memop(11, 0x80300ae8) = Success
+nr = 5
+args = ["0xb", "$start.1+0xae8"]
+expect = "128"
+
+[[step]]   # memop(1, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80300ae8 })
+nr = 5
+args = ["1", "0"]
+expect = ["136", "$start.1+0xae8"]
+
+[[step]]   # memop(1, 0x408) = SuccessPtr(CapabilityPtr { ptr: 0x80300ae8 })
+nr = 5
+args = ["1", "0x408"]
+expect = ["136", "$start.1+0xae8"]
+
+[[step]]
+write = "$start.1+0xaf0"
+data = "[TEST] Button Press\n"
+
+[[step]]   # read-only allow(0x1, 1, @0x80300af0, 20) = AllowReadOnlySuccess(0x0, 0)
+nr = 4
+args = ["1", "1", "$start.1+0xaf0", "0x14"]
+expect = ["135", "0", "0"]
+
+[[step]]   # cmd(0x1, 1, 0x14, 0x0) = Success
+nr = 2
+args = ["1", "1", "0x14", "0"]
+expect = "128"
+
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x14, 0x0, 0x0)
+nr = 0
+args = ["2", "0x1", "1"]
+expect = ["20", "0", "0"]
+
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300af0, 20)
+nr = 4
+args = ["1", "1", "0", "0"]
+expect = ["135", "$start.1+0xaf0", "0x14"]
+
+[[step]]   # cmd(0x3, 0, 0x0, 0x0) = SuccessU32(4)
+nr = 2
+args = ["3", "0", "0", "0"]
+expect = ["129", "4"]
+
+[[step]]   # subscribe(0x3, 0, @0x80100394, 0x801000fc) = SubscribeSuccess(0x0, 0)
+nr = 1
+args = ["3", "0", "$start+0x314", "$start+0x7c"]
+expect = ["134", "0", "0"]
+
+[[step]]   # cmd(0x3, 1, 0x0, 0x0) = Success
+nr = 2
+args = ["3", "1", "0", "0"]
+expect = "128"
+
+[[step]]   # yield-wait: the key went down, the upcall of button 0 pressed
+nr = 0
+args = ["1"]
+expect = ["0", "1", "0", "$start+0x7c"]
+
+[[step]]
+write = "$start.1+0xaf0"
+data = "Button Press! Button: 0 Status: 0\n"
+
+[[step]]   # read-only allow(0x1, 1, @0x80300af0, 34) = AllowReadOnlySuccess(0x0, 0)
+nr = 4
+args = ["1", "1", "$start.1+0xaf0", "0x22"]
+expect = ["135", "0", "0"]
+
+[[step]]   # cmd(0x1, 1, 0x22, 0x0) = Success
+nr = 2
+args = ["1", "1", "0x22", "0"]
+expect = "128"
+
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x22, 0x0, 0x0)
+nr = 0
+args = ["2", "0x1", "1"]
+expect = ["34", "0", "0"]
+
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300af0, 34)
+nr = 4
+args = ["1", "1", "0", "0"]
+expect = ["135", "$start.1+0xaf0", "0x22"]
+
+[[step]]   # memop(4, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80100000 })
+nr = 5
+args = ["4", "0"]
+expect = ["136", "0x80100000"]
+
+[[step]]
+write = "$start.1+0xaf0"
+data = "App address: 0x80100000\n"
+
+[[step]]   # read-only allow(0x1, 1, @0x80300af0, 24) = AllowReadOnlySuccess(0x0, 0)
+nr = 4
+args = ["1", "1", "$start.1+0xaf0", "0x18"]
+expect = ["135", "0", "0"]
+
+[[step]]   # cmd(0x1, 1, 0x18, 0x0) = Success
+nr = 2
+args = ["1", "1", "0x18", "0"]
+expect = "128"
+
+[[step]]   # yield-wait-for Yield-WaitFor: [NU] (0x18, 0x0, 0x0)
+nr = 0
+args = ["2", "0x1", "1"]
+expect = ["24", "0", "0"]
+
+[[step]]   # read-only allow(0x1, 1, @0x0, 0) = AllowReadOnlySuccess(0x80300af0, 24)
+nr = 4
+args = ["1", "1", "0", "0"]
+expect = ["135", "$start.1+0xaf0", "0x18"]
+
+[[step]]   # yield-wait: the key went up, the upcall of button 0 released
+nr = 0
+args = ["1"]
+expect = ["0", "0", "0", "$start+0x7c"]
+
+[[step]]   # yield-wait: nothing more comes
+nr = 0
+args = ["1"]
