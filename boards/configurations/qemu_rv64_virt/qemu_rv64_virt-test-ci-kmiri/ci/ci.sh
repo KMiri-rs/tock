@@ -69,6 +69,18 @@ run() {
     fi
 }
 
+# run2 TEST APP1 SCRIPT1 APP2 SCRIPT2 INPUTS: as run, with two applications
+# in flash as tockloader puts them: APP1 is linked for the start of the
+# application flash and APP2 for 0x10000 on. The kernel starts each where its
+# native trace shows its first `function_call`.
+run2() {
+    mkdir -p "$1" || return 1
+    python3 "$SCRIPT/apps.py" "$1/$1.apps" "$2" "$4@0x10000" || return 1
+    printf '[user]\nprogram = [\n    { file = "%s", entry = 0x801000a8 },\n    { file = "%s", entry = 0x801100a8 },\n]\n' \
+        "$3" "$5" > "$1/$1.user.toml"
+    run "$1" "$PWD/$1/$1.apps" "$PWD/$1/$1.user.toml" "$6"
+}
+
 # check TEST HASH: the run ended as it should, with the screen of HASH
 # (empty: none checked). The needles are checked before.
 check() {
@@ -90,7 +102,7 @@ test_c_hello() {
 }
 
 # The screen is taken 500 ms after "Entering main loop.": under KMiri, the
-# screen once the process has exited and the kernel waits.
+# screen once the processes have exited and the kernel waits.
 test_led_odd() {
     run led-odd "$FIX/led-odd.tbf" "$CI/led-odd.toml" "" &&
         in_order led-odd.kmiri.out "Entering main loop." &&
@@ -101,6 +113,13 @@ test_tock_logo() {
     run tock-logo "$CI/tock-logo.tbf" "$CI/tock-logo.toml" "" &&
         in_order tock-logo.kmiri.out "Entering main loop." &&
         check tock-logo 4150b38c3cf468a388c0a09eb309ac8c480f692599cc0fc3e2684e0fafb5463d
+}
+
+test_led_odd_logo() {
+    run2 led-odd-logo "$FIX/led-odd.tbf" "$CI/led-odd.toml" \
+        "$CI/tock-logo.0x80110080.tbf" "$CI/tock-logo.toml" "" &&
+        in_order led-odd-logo.kmiri.out "Entering main loop." &&
+        check led-odd-logo bfec0b5a3c5b72edb6128c7c9b6690b56d7ac93e1047d9ef45a22be0c9b4d4fa
 }
 
 test_console() {
@@ -121,6 +140,17 @@ test_pconsole_help() {
         check pconsole-help ""
 }
 
+# `blink` never exits: its script ends waiting after a second of blinking
+# (blink.toml), and the native run was stopped later. The CI's needles are
+# looked for in the process console's list, as the kernel's loading messages
+# also name the processes.
+test_pconsole_list() {
+    NATIVE_LONGER=1 run2 pconsole-list "$FIX/c_hello.tbf" "$FIX/c_hello.toml" \
+        "$CI/blink.0x80110080.tbf" "$CI/blink.toml" "$(input "" 500 'list\n\r')" &&
+        sed -n '/ PID  *ShortID  *Name/,$p' pconsole-list.kmiri.out > pconsole-list.list &&
+        any_order pconsole-list.list "blink" "c_hello" && check pconsole-list ""
+}
+
 test_exit() {
     run exit "$FIX/exit.tbf" "$FIX/exit.toml" "$(input "Exiting." 500 'list\n\r')" &&
         in_order exit.kmiri.out "Testing exit." "Exiting." &&
@@ -137,7 +167,7 @@ test_syscall_return() {
         in_order syscall-return.kmiri.out "All tests succeeded" && check syscall-return ""
 }
 
-TESTS=(c_hello led-odd tock-logo console hello-pconsole pconsole-help exit unexpected-rx syscall-return)
+TESTS=(c_hello led-odd tock-logo led-odd-logo console hello-pconsole pconsole-help pconsole-list exit unexpected-rx syscall-return)
 [ $# -gt 0 ] && TESTS=("$@")
 failed=0
 for t in "${TESTS[@]}"; do

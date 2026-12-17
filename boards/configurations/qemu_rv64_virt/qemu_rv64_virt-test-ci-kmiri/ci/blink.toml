@@ -1,0 +1,292 @@
+# libtock-c's blink (blink.tbf) on the test board, whose four LEDs are drawn
+# on the screen: the application counts up, shows the count on the LEDs in
+# binary and waits 250 ms on the alarm, for ever. These are its system calls
+# as its native run shows them (pconsole-list.native.log) up to the count of
+# 4, one second on; there the steps end with the process waiting, where the
+# application would set the alarm again. The alarm is asked for from the time
+# the kernel returned ($now.1), 2,500,000 ticks of 10 MHz ahead.
+# 129 is SuccessU32, 134 SubscribeSuccess.
+
+[[step]]   # memop: brk
+nr = 5
+args = ["0", "$start.1+0xb00"]
+expect = "128"
+
+[[step]]   # memop: stack end (for debugging)
+nr = 5
+args = ["10", "$start.1+0x800"]
+expect = "128"
+
+[[step]]   # memop: heap start (for debugging)
+nr = 5
+args = ["11", "$start.1+0xb00"]
+expect = "128"
+
+[[step]]   # command(LED, count): four
+nr = 2
+args = ["2", "0", "0", "0"]
+expect = ["129", "4"]
+
+[[step]]   # command(LED, off, 0): the count is 0
+nr = 2
+args = ["2", "2", "0", "0"]
+expect = "128"
+
+[[step]]   # command(LED, off, 1): the count is 0
+nr = 2
+args = ["2", "2", "1", "0"]
+expect = "128"
+
+[[step]]   # command(LED, off, 2): the count is 0
+nr = 2
+args = ["2", "2", "2", "0"]
+expect = "128"
+
+[[step]]   # command(LED, off, 3): the count is 0
+nr = 2
+args = ["2", "2", "3", "0"]
+expect = "128"
+
+[[step]]   # command(alarm, read the time)
+nr = 2
+args = ["0", "2", "0", "0"]
+name = "now"
+expect = "129"
+
+[[step]]   # command(alarm, frequency): 10 MHz
+nr = 2
+args = ["0", "1", "0", "0"]
+expect = ["129", "10000000"]
+
+[[step]]   # command(alarm, frequency): 10 MHz
+nr = 2
+args = ["0", "1", "0", "0"]
+expect = ["129", "10000000"]
+
+[[step]]   # command(alarm, frequency): 10 MHz
+nr = 2
+args = ["0", "1", "0", "0"]
+expect = ["129", "10000000"]
+
+[[step]]   # subscribe(alarm, fired, upcall, its data)
+nr = 1
+args = ["0", "0", "$start+0x1496", "0"]
+expect = ["134", "0", "0"]
+
+[[step]]   # command(alarm, set relative to $now.1, 250 ms)
+nr = 2
+args = ["0", "6", "$now.1", "0x2625a0"]
+expect = "129"
+
+[[step]]   # yield-wait: the kernel resumes the process in the alarm's upcall
+nr = 0
+args = ["1"]
+
+[[step]]   # the alarm's upcall reads the time
+nr = 2
+args = ["0", "2", "0", "0"]
+expect = "129"
+
+[[step]]   # command(LED, on, 0): the count is 1
+nr = 2
+args = ["2", "1", "0", "0"]
+expect = "128"
+
+[[step]]   # command(LED, off, 1): the count is 1
+nr = 2
+args = ["2", "2", "1", "0"]
+expect = "128"
+
+[[step]]   # command(LED, off, 2): the count is 1
+nr = 2
+args = ["2", "2", "2", "0"]
+expect = "128"
+
+[[step]]   # command(LED, off, 3): the count is 1
+nr = 2
+args = ["2", "2", "3", "0"]
+expect = "128"
+
+[[step]]   # command(alarm, read the time)
+nr = 2
+args = ["0", "2", "0", "0"]
+name = "now"
+expect = "129"
+
+[[step]]   # command(alarm, frequency): 10 MHz
+nr = 2
+args = ["0", "1", "0", "0"]
+expect = ["129", "10000000"]
+
+[[step]]   # command(alarm, frequency): 10 MHz
+nr = 2
+args = ["0", "1", "0", "0"]
+expect = ["129", "10000000"]
+
+[[step]]   # command(alarm, frequency): 10 MHz
+nr = 2
+args = ["0", "1", "0", "0"]
+expect = ["129", "10000000"]
+
+[[step]]   # subscribe(alarm, fired, upcall, its data)
+nr = 1
+args = ["0", "0", "$start+0x1496", "0"]
+expect = ["134", "$start+0x1496", "0"]
+
+[[step]]   # command(alarm, set relative to $now.1, 250 ms)
+nr = 2
+args = ["0", "6", "$now.1", "0x2625a0"]
+expect = "129"
+
+[[step]]   # yield-wait: the kernel resumes the process in the alarm's upcall
+nr = 0
+args = ["1"]
+
+[[step]]   # the alarm's upcall reads the time
+nr = 2
+args = ["0", "2", "0", "0"]
+expect = "129"
+
+[[step]]   # command(LED, off, 0): the count is 2
+nr = 2
+args = ["2", "2", "0", "0"]
+expect = "128"
+
+[[step]]   # command(LED, on, 1): the count is 2
+nr = 2
+args = ["2", "1", "1", "0"]
+expect = "128"
+
+[[step]]   # command(LED, off, 2): the count is 2
+nr = 2
+args = ["2", "2", "2", "0"]
+expect = "128"
+
+[[step]]   # command(LED, off, 3): the count is 2
+nr = 2
+args = ["2", "2", "3", "0"]
+expect = "128"
+
+[[step]]   # command(alarm, read the time)
+nr = 2
+args = ["0", "2", "0", "0"]
+name = "now"
+expect = "129"
+
+[[step]]   # command(alarm, frequency): 10 MHz
+nr = 2
+args = ["0", "1", "0", "0"]
+expect = ["129", "10000000"]
+
+[[step]]   # command(alarm, frequency): 10 MHz
+nr = 2
+args = ["0", "1", "0", "0"]
+expect = ["129", "10000000"]
+
+[[step]]   # command(alarm, frequency): 10 MHz
+nr = 2
+args = ["0", "1", "0", "0"]
+expect = ["129", "10000000"]
+
+[[step]]   # subscribe(alarm, fired, upcall, its data)
+nr = 1
+args = ["0", "0", "$start+0x1496", "0"]
+expect = ["134", "$start+0x1496", "0"]
+
+[[step]]   # command(alarm, set relative to $now.1, 250 ms)
+nr = 2
+args = ["0", "6", "$now.1", "0x2625a0"]
+expect = "129"
+
+[[step]]   # yield-wait: the kernel resumes the process in the alarm's upcall
+nr = 0
+args = ["1"]
+
+[[step]]   # the alarm's upcall reads the time
+nr = 2
+args = ["0", "2", "0", "0"]
+expect = "129"
+
+[[step]]   # command(LED, on, 0): the count is 3
+nr = 2
+args = ["2", "1", "0", "0"]
+expect = "128"
+
+[[step]]   # command(LED, on, 1): the count is 3
+nr = 2
+args = ["2", "1", "1", "0"]
+expect = "128"
+
+[[step]]   # command(LED, off, 2): the count is 3
+nr = 2
+args = ["2", "2", "2", "0"]
+expect = "128"
+
+[[step]]   # command(LED, off, 3): the count is 3
+nr = 2
+args = ["2", "2", "3", "0"]
+expect = "128"
+
+[[step]]   # command(alarm, read the time)
+nr = 2
+args = ["0", "2", "0", "0"]
+name = "now"
+expect = "129"
+
+[[step]]   # command(alarm, frequency): 10 MHz
+nr = 2
+args = ["0", "1", "0", "0"]
+expect = ["129", "10000000"]
+
+[[step]]   # command(alarm, frequency): 10 MHz
+nr = 2
+args = ["0", "1", "0", "0"]
+expect = ["129", "10000000"]
+
+[[step]]   # command(alarm, frequency): 10 MHz
+nr = 2
+args = ["0", "1", "0", "0"]
+expect = ["129", "10000000"]
+
+[[step]]   # subscribe(alarm, fired, upcall, its data)
+nr = 1
+args = ["0", "0", "$start+0x1496", "0"]
+expect = ["134", "$start+0x1496", "0"]
+
+[[step]]   # command(alarm, set relative to $now.1, 250 ms)
+nr = 2
+args = ["0", "6", "$now.1", "0x2625a0"]
+expect = "129"
+
+[[step]]   # yield-wait: the kernel resumes the process in the alarm's upcall
+nr = 0
+args = ["1"]
+
+[[step]]   # the alarm's upcall reads the time
+nr = 2
+args = ["0", "2", "0", "0"]
+expect = "129"
+
+[[step]]   # command(LED, off, 0): the count is 4
+nr = 2
+args = ["2", "2", "0", "0"]
+expect = "128"
+
+[[step]]   # command(LED, off, 1): the count is 4
+nr = 2
+args = ["2", "2", "1", "0"]
+expect = "128"
+
+[[step]]   # command(LED, on, 2): the count is 4
+nr = 2
+args = ["2", "1", "2", "0"]
+expect = "128"
+
+[[step]]   # command(LED, off, 3): the count is 4
+nr = 2
+args = ["2", "2", "3", "0"]
+expect = "128"
+
+[[step]]   # yield-wait: no alarm is set, the process waits from here on
+nr = 0
+args = ["1"]

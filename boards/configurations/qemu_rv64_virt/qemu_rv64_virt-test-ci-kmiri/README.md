@@ -53,16 +53,21 @@ and, for the applications only these tests run, `ci/*.toml`;
 `syscall-return.toml` is written by `script/trace2script.py` from its native
 run.
 
-Of the CI's twelve tests, `ci.sh` runs nine. It does not run `led-odd-logo`
-and `pconsole-list`, which run two processes (KMiri plays one script), nor
-`button_print`, which types on the VirtIO keyboard, which KMiri does not
-model.
+Of the CI's twelve tests, `ci.sh` runs eleven. `led-odd-logo` and
+`pconsole-list` run two processes, each from its own script (see "Several
+processes" in `script/README.md`): `ci/tock-logo.0x80110080.tbf` and
+`ci/blink.0x80110080.tbf` are the second applications, built for the second
+place in flash, and `ci/blink.toml` is `blink` on this board, which has LEDs.
+`blink` never exits; its script ends waiting after a second of blinking, and
+its system calls are compared with the native run's up to there. `ci.sh` does
+not run `button_print`, which types on the VirtIO keyboard, which KMiri does
+not model.
 
-As the kernel is, KMiri reports undefined behavior in the seven tests whose
-process allows a buffer: tock/tock#4332 (see `script/README.md`); `led-odd`
-and `pconsole-help` pass. With that fixed, the nine pass, and their system
-calls are those of the native run except in `console` and `tock-logo`: there
-the console input, and the GPU's answer to the frame the process writes,
-come sooner in machine time than on QEMU, before the process yields to wait
-for them, and the kernel schedules the upcall before the process's `yield`
-rather than after it.
+As the kernel is, KMiri reports undefined behavior in the nine tests in which
+a process allows a buffer: tock/tock#4332 (see `script/README.md`); `led-odd`
+and `pconsole-help` pass. With that fixed, the eleven pass, and the system
+calls of each process are those of the native run except in `console`,
+`tock-logo` and `led-odd-logo`: there the console input, and the GPU's answer
+to the frame the process writes, come sooner in machine time than on QEMU,
+before the process yields to wait for them, and the kernel schedules the
+upcall before the process's `yield` rather than after it.

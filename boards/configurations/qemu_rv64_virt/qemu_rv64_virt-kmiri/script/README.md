@@ -44,6 +44,41 @@ with "all started CPUs are halted" once the process has exited and the kernel
 waits for an interrupt that no device will raise.
 
 
+Several processes
+-----------------
+
+Each process has its own script. KMiri keeps a process's place in its script
+in the process's program counter, which the kernel keeps for each process and
+hands to the stand-in: when the kernel switches between processes, each goes
+on where it was. A process whose program counter the kernel set itself either
+goes on (an upcall) or starts: at the address where the kernel starts an
+application (its first `function_call` in the native trace, the `init`
+function of its TBF) it takes the script that the KMiri config gives for that
+address,
+
+    [user]
+    program = [
+        { file = "/path/led-odd.toml", entry = 0x801000a8 },
+        { file = "/path/tock-logo.toml", entry = 0x801100a8 },
+    ]
+
+so that the scripts do not depend on which process the scheduler runs first
+(on this board the round-robin scheduler starts with the last one loaded).
+`script.sh` takes such a `[user]` table in place of a script, and in place of
+the TBF the application flash with the applications in it:
+
+    script/apps.py OUT.apps FIRST.tbf SECOND.tbf@0x10000
+
+lays them out as tockloader does for applications linked for fixed addresses
+(libtock-c on RISC-V): the first at the start of the application flash, the
+second 0x10000 on, built for flash at `0x80110080` and RAM at `0x80310000`,
+and a padding TBF between them. `native.py` loads the same file
+(`OUT.apps@0x80100000`). The system calls are compared process by process:
+how the kernel interleaves two processes depends on when their interrupts
+come. See the `led-odd-logo` and `pconsole-list` tests of
+`../qemu_rv64_virt-test-ci-kmiri/ci/ci.sh`.
+
+
 The native run
 --------------
 
@@ -105,6 +140,8 @@ fixed upstream. With that fixed, their system calls are the same as natively.
 Limitations
 -----------
 
-- One process: KMiri keeps one script.
+- A script is a list of steps without loops: an application that never exits
+  is scripted up to some point, where its script ends waiting (a `yield`
+  whose upcall never comes).
 - The process's code does not run: what the process computes from the
   kernel's results must be written into the script, as the fixtures do.
