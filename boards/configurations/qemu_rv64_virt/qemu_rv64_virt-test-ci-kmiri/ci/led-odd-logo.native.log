@@ -1,0 +1,50 @@
+QEMU RISC-V 64-bit "virt" machine, initialization complete.
+- Found VirtIO GPUDevice, enabling video output
+- Found VirtIO EntropySource device, enabling RngDriver
+- VirtIO NetworkCard device not found, disabling EthernetTapDriver
+- VirtIO Input device not found, disabling Input
+Loading processes from flash=0x80100000-0x801FFFFF into sram=0x8021BD1C-0x803FFFFF
+Looking for process binary in flash=0x80100000-0x801FFFFF
+Loading: process flash=0x80100000-0x80100F43 ram=0x8021BD1C-0x803FFFFF
+Loading: led-odd [0] flash=0x80100000-0x80100F44 ram=0x80300000-0x80301B0F
+Loaded process led-odd
+Looking for process binary in flash=0x80100F44-0x801FFFFF
+Padding in flash=0x80100F44-0x8010FFFF
+Unable to use process binary: Process item is just padding.
+Looking for process binary in flash=0x80110000-0x801FFFFF
+Loading: process flash=0x80110000-0x8011374B ram=0x80301B10-0x803FFFFF
+Loading: tock-logo [1] flash=0x80110000-0x8011374C ram=0x80310000-0x80316637
+Loaded process tock-logo
+Looking for process binary in flash=0x8011374C-0x801FFFFF
+No more processes to load: Could not find TBF header.
+Entering main loop.
+[1] function_call @0x801100a8(0x80110080, 0x80310000, 0x6638, 0x80310000)
+[1] memop(0, 0x80310bf0) = Success
+[1] memop(10, 0x80310800) = Success
+[1] memop(11, 0x80310bf0) = Success
+[1] cmd(0x90001, 0, 0x0, 0x0) = Success
+[1] cmd(0x90001, 23, 0x0, 0x0) = SuccessU32U32(128, 64)
+[1] memop(1, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80310bf0 })
+[1] memop(1, 0x408) = SuccessPtr(CapabilityPtr { ptr: 0x80310bf0 })
+[1] cmd(0x90001, 100, 0x0, 0x800040) = Success
+[1] schedule[0x90001:0] @0x0(0x0, 0x0, 0x0, 0x0) = Ok(())
+[1] yield. which: WaitFor
+[1] Yield-WaitFor: [NU] (0x0, 0x0, 0x0)
+[1] read-only allow(0x90001, 0, @0x80310bf8, 1024) = AllowReadOnlySuccess(0x0, 0)
+[1] cmd(0x90001, 200, 0x400, 0x0) = Success
+[1] yield. which: WaitFor
+[1] schedule[0x90001:0] @0x0(0x0, 0x0, 0x0, 0x0) = Ok(())
+[1] Yield-WaitFor: [NU] (0x0, 0x0, 0x0)
+[1] read-only allow(0x90001, 0, @0x0, 0) = AllowReadOnlySuccess(0x80310bf8, 1024)
+[1] exit(which: 0, completion_code: 0) = None
+[0] function_call @0x801000a8(0x80100080, 0x80300000, 0x1b10, 0x80300000)
+[0] memop(0, 0x80300ae8) = Success
+[0] memop(10, 0x80300800) = Success
+[0] memop(11, 0x80300ae8) = Success
+[0] cmd(0x2, 0, 0x0, 0x0) = SuccessU32(4)
+[0] cmd(0x2, 2, 0x0, 0x0) = Success
+[0] cmd(0x2, 1, 0x1, 0x0) = Success
+[0] cmd(0x2, 2, 0x2, 0x0) = Success
+[0] cmd(0x2, 1, 0x3, 0x0) = Success
+[0] exit(which: 0, completion_code: 0) = None
+tock$ 

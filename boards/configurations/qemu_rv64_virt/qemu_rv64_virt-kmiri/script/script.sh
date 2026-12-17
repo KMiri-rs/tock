@@ -4,19 +4,26 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 # Copyright Tock Contributors 2026.
 
-# Runs the kernel under KMiri with one process, which the user script plays
+# Runs the kernel under KMiri with a process, which the user script plays
 # (`kmiri::script`), and compares the system calls the kernel traced with
 # those of a native run of the application. See README.md.
 #
 # usage: script.sh APP_TBF SCRIPT_TOML [NATIVE_LOG]
 #
-# APP_TBF empty: no application. The KMiri output goes to NAME.kmiri.out and
+# APP_TBF empty: no application. For several processes, APP_TBF is the
+# application flash with the applications in it (apps.py) and SCRIPT_TOML a
+# `[user]` table that lists their scripts (`program = [...]`, paths absolute),
+# each with the address where the kernel starts its application (`entry`).
+# The KMiri output goes to NAME.kmiri.out and
 # NAME.kmiri.err in the current directory, NAME being the script's file name,
 # and a file that the board's config names by a relative path (the screen of
 # a `[[virtio_gpu]]`) to NAME.kmiri.FILE there.
 # Environment: MIRIFLAGS_EXTRA (more Miri flags, e.g. -Zmiri-tree-borrows),
 # KMIRI_BOARD (the board configured for KMiri, default the one this script
-# is in), KMIRI_TARGET (its target, default riscv64imac-unknown-none-elf).
+# is in), KMIRI_TARGET (its target, default riscv64imac-unknown-none-elf),
+# NATIVE_LONGER (set: the native run went on after the scripts end, for an
+# application that never exits and whose script ends waiting; each process's
+# system calls are compared up to the one before its last under KMiri).
 
 set -uo pipefail
 
@@ -32,7 +39,11 @@ OUT=$PWD/$(basename "$SCRIPT" .toml).kmiri
     sed -e "${APP:+/^name = \"Apps\"/,/^align/ s|^align = 0x1\$|align = 0x1\\nfile = \"$APP\"|}" \
         -e 's|^screendump = "\([^/][^"]*\)"|screendump = "'"$OUT"'.\1"|' "$BOARD/kmiri.toml"
     [ -n "${KMIRI_EXTRA_TOML:-}" ] && { echo; cat "$KMIRI_EXTRA_TOML"; }
-    grep -q '^\[\[step\]\]' "$SCRIPT" && printf '\n[user]\nprogram = "%s"\n' "$SCRIPT"
+    if grep -q '^\[user\]' "$SCRIPT"; then
+        echo; cat "$SCRIPT"
+    elif grep -q '^\[\[step\]\]' "$SCRIPT"; then
+        printf '\n[user]\nprogram = "%s"\n' "$SCRIPT"
+    fi
 } > "$OUT.toml"
 
 cd "$BOARD"
@@ -43,19 +54,46 @@ MIRIFLAGS="-Zkmiri-toml=$OUT.toml -Zmiri-permissive-provenance ${MIRIFLAGS_EXTRA
     --features kernel/trace_syscalls,kernel/debug_load_processes > "$OUT.out" 2> "$OUT.err"
 echo "KMiri exit status $?: $(grep -c '^error: Undefined Behavior' "$OUT.err") undefined behavior reported"
 grep -E '^error' "$OUT.err" | head -3
-grep -c '^\[kmiri user\] step [0-9]*: returned' "$OUT.err" | sed 's/^/system calls that returned to the script: /'
+grep -c '^\[kmiri user\] .*step [0-9]*: returned' "$OUT.err" | sed 's/^/system calls that returned to the script: /'
 
 [ -n "$NATIVE" ] || exit 0
-# The kernel's trace lines, timer values left out.
+# The kernel's trace lines ("[PROCESS] ..."), timer values left out. A line
+# may follow console text that ended without a line break.
 norm() {
-    awk '{ n = split($0, part, /\[0\] /); for (k = 2; k <= n; k++) print "[0] " part[k] }' "$1" | sed -E \
+    awk '{
+        s = $0
+        while (match(s, /\[[0-9]+\] /)) {
+            tag = substr(s, RSTART, RLENGTH)
+            s = substr(s, RSTART + RLENGTH)
+            if (match(s, /\[[0-9]+\] /)) print tag substr(s, 1, RSTART - 1)
+            else { print tag s; s = "" }
+        }
+    }' "$1" | sed -E \
         -e 's/SuccessU32\([0-9]+\)/SuccessU32(T)/' \
-        -e 's/^(\[0\] cmd\(0x0, 6, )0x[0-9a-f]+/\1T/' \
-        -e 's/^(\[0\] (function_call|schedule\[0x0:0\]) @0x[0-9a-f]+\()0x[0-9a-f]+, 0x[0-9a-f]+/\1T, T/'
+        -e 's/^(\[[0-9]+\] cmd\(0x0, 6, )0x[0-9a-f]+/\1T/' \
+        -e 's/^(\[[0-9]+\] (function_call|schedule\[0x0:0\]) @0x[0-9a-f]+\()0x[0-9a-f]+, 0x[0-9a-f]+/\1T, T/'
 }
-if diff <(norm "$NATIVE") <(norm "$OUT.out") > "$OUT.diff"; then
-    echo "system calls: the same as natively ($(norm "$NATIVE" | wc -l) lines)"
+# The lines of each process are compared: how the kernel interleaves two
+# processes depends on when their interrupts come.
+norm "$NATIVE" > "$OUT.native.trace"
+norm "$OUT.out" > "$OUT.trace"
+: > "$OUT.diff"
+same=1 compared=0
+for p in $(sed 's/^\[\([0-9]*\)\].*/\1/' "$OUT.native.trace" "$OUT.trace" | sort -un); do
+    grep "^\[$p\] " "$OUT.native.trace" > "$OUT.native.trace.$p"
+    grep "^\[$p\] " "$OUT.trace" > "$OUT.trace.$p"
+    lines=$(wc -l < "$OUT.trace.$p")
+    if [ -n "${NATIVE_LONGER:-}" ] && [ "$lines" -gt 0 ] && [ "$(wc -l < "$OUT.native.trace.$p")" -gt "$lines" ]; then
+        sed -i "$lines,\$d" "$OUT.native.trace.$p" "$OUT.trace.$p"
+    fi
+    diff "$OUT.native.trace.$p" "$OUT.trace.$p" >> "$OUT.diff" || same=0
+    compared=$((compared + $(wc -l < "$OUT.native.trace.$p")))
+    rm -f "$OUT.native.trace.$p" "$OUT.trace.$p"
+done
+if [ $same = 1 ]; then
+    echo "system calls: the same as natively ($compared lines)"
 else
     echo "system calls: differ from the native run (see $OUT.diff)"
     head -12 "$OUT.diff"
 fi
+rm -f "$OUT.native.trace" "$OUT.trace"

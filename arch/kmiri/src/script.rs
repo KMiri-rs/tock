@@ -25,13 +25,21 @@
 //! traps out of user mode as on the hardware ([`user_mode_interrupt`]). The
 //! script goes on with its next step when the kernel next runs the process.
 //!
-//! Not modelled yet: more than one process.
+//! Several processes take the steps of several programs (`[user] program`
+//! with a list of files): KMiri tells the processes apart by the start of
+//! their memory, and keeps each one's place in its steps in its program
+//! counter. The n-th process that the kernel starts takes the n-th program.
 
 use crate::{ProcessContext, ProcessTrap, current_pmp, pmp, user_mode_interrupt};
 
 unsafe extern "Rust" {
     fn kern_miri_user_script() -> bool;
-    fn kern_miri_user_step(prev_ret: usize, out: *mut [usize; 7]) -> usize;
+    fn kern_miri_user_step(
+        ctx: usize,
+        pc: *mut usize,
+        prev_ret: usize,
+        out: *mut [usize; 7],
+    ) -> usize;
 }
 
 const LOAD_ACCESS_FAULT: usize = 5;
@@ -54,8 +62,9 @@ fn stand_in(process: &mut ProcessContext) -> ProcessTrap {
     let mut ret = process.a(0);
     loop {
         let mut out = [process.a(1), process.a(2), process.a(3), 0, 0, 0, 0];
-        // SAFETY: `out` is valid for reads and writes.
-        match unsafe { kern_miri_user_step(ret, &mut out) } {
+        let ctx = process.accessible_memory_start;
+        // SAFETY: `pc` and `out` are valid for reads and writes.
+        match unsafe { kern_miri_user_step(ctx, &raw mut *process.pc, ret, &mut out) } {
             0 => {
                 let [class, a0, a1, a2, a3, ..] = out;
                 for (n, value) in [a0, a1, a2, a3].into_iter().enumerate() {
