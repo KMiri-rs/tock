@@ -8,10 +8,14 @@ board's `main` unchanged, plus the entry point under KMiri. `kmiri.toml` is
 that of `qemu_rv64_virt-kmiri` with the layout of this board's image.
 
 Of the VirtIO RNG, keyboard and GPU that the board's Makefile attaches on
-QEMU, KMiri models the RNG and the GPU (`kmiri.toml` puts them where QEMU
-puts them when attached without the keyboard). Under KMiri the kernel has a
-screen and LEDs (which this board draws on the screen), and no buttons (which
-it reads from the keyboard). The GPU keeps the image that QEMU's `screendump`
+QEMU, `kmiri.toml` has the RNG and the GPU, where QEMU puts them when attached
+without the keyboard. The kernel's keyboard driver gives the event queue 3
+entries, which KMiri reports (the size of a split virtqueue is a power of 2,
+VIRTIO 1.3 section 2.7; QEMU does not check it), so with the keyboard the
+kernel stops while it starts; only the CI test that types on the keyboard adds
+it (`ci/ci.sh`). Without it the kernel has a screen and LEDs (which this board
+draws on the screen), and no buttons (which it reads from the keyboard). The
+GPU keeps the image that QEMU's `screendump`
 would give in `screen.ppm` (run by `script.sh`, in `NAME.kmiri.screen.ppm` in
 the current directory): Tock's CI compares the SHA-256 of that image with the expected one for the tests that
 draw (`tools/ci/qemu-virt-ci-runner/src/boards/qemu_rv64_virt.rs`). On QEMU
@@ -53,21 +57,26 @@ and, for the applications only these tests run, `ci/*.toml`;
 `syscall-return.toml` is written by `script/trace2script.py` from its native
 run.
 
-Of the CI's twelve tests, `ci.sh` runs eleven. `led-odd-logo` and
+Of the CI's twelve tests, `ci.sh` runs all twelve. `led-odd-logo` and
 `pconsole-list` run two processes, each from its own script (see "Several
 processes" in `script/README.md`): `ci/tock-logo.0x80110080.tbf` and
 `ci/blink.0x80110080.tbf` are the second applications, built for the second
 place in flash, and `ci/blink.toml` is `blink` on this board, which has LEDs.
 `blink` never exits; its script ends waiting after a second of blinking, and
-its system calls are compared with the native run's up to there. `ci.sh` does
-not run `button_print`, which types on the VirtIO keyboard, which KMiri does
-not model.
+its system calls are compared with the native run's up to there.
+`button_print` runs on the board's machine with the VirtIO keyboard added
+after the GPU, where QEMU puts it when attached after the RNG and the GPU
+(its native run is made with `--device virtio-keyboard-device` last): the CI's
+up arrow, which the board makes button 0, goes down 100 ms after the process
+has printed "[TEST] Button Press" and up 1 ms later (`[[virtio_keyboard.input]]`).
 
 As the kernel is, KMiri reports undefined behavior in the nine tests in which
 a process allows a buffer: tock/tock#4332 (see `script/README.md`); `led-odd`
-and `pconsole-help` pass. With that fixed, the eleven pass, and the system
-calls of each process are those of the native run except in `console`,
-`tock-logo` and `led-odd-logo`: there the console input, and the GPU's answer
-to the frame the process writes, come sooner in machine time than on QEMU,
-before the process yields to wait for them, and the kernel schedules the
-upcall before the process's `yield` rather than after it.
+and `pconsole-help` pass; `button_print` stops while the kernel starts, at the
+keyboard's event queue of 3 entries. With those fixed (the queue given 4
+entries), the twelve pass, and the system calls of each process are those of
+the native run except in `console`, `tock-logo` and `led-odd-logo`: there the
+console input, and the GPU's answer to the frame the process writes, come
+sooner in machine time than on QEMU, before the process yields to wait for
+them, and the kernel schedules the upcall before the process's `yield` rather
+than after it.

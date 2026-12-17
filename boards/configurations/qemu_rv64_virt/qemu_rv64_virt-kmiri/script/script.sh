@@ -20,7 +20,8 @@
 # a `[[virtio_gpu]]`) to NAME.kmiri.FILE there.
 # Environment: MIRIFLAGS_EXTRA (more Miri flags, e.g. -Zmiri-tree-borrows),
 # KMIRI_BOARD (the board configured for KMiri, default the one this script
-# is in), KMIRI_TARGET (its target, default riscv64imac-unknown-none-elf),
+# is in), KMIRI_MACHINE (its machine, default the board's kmiri.toml),
+# KMIRI_TARGET (its target, default riscv64imac-unknown-none-elf),
 # NATIVE_LONGER (set: the native run went on after the scripts end, for an
 # application that never exits and whose script ends waiting; each process's
 # system calls are compared up to the one before its last under KMiri).
@@ -32,12 +33,12 @@ APP=${1:+$(realpath "$1")} SCRIPT=$(realpath "$2") NATIVE=${3:-}
 BOARD=$(cd "${KMIRI_BOARD:-$(dirname "$0")/..}" && pwd)
 OUT=$PWD/$(basename "$SCRIPT" .toml).kmiri
 
-# The board's machine with the process image loaded, the machine settings of
+# The machine with the process image loaded, the machine settings of
 # KMIRI_EXTRA_TOML (a file, if set: what the console receives), and the script
 # as the user program (`[user] program`).
 {
     sed -e "${APP:+/^name = \"Apps\"/,/^align/ s|^align = 0x1\$|align = 0x1\\nfile = \"$APP\"|}" \
-        -e 's|^screendump = "\([^/][^"]*\)"|screendump = "'"$OUT"'.\1"|' "$BOARD/kmiri.toml"
+        -e 's|^screendump = "\([^/][^"]*\)"|screendump = "'"$OUT"'.\1"|' "${KMIRI_MACHINE:-$BOARD/kmiri.toml}"
     [ -n "${KMIRI_EXTRA_TOML:-}" ] && { echo; cat "$KMIRI_EXTRA_TOML"; }
     if grep -q '^\[user\]' "$SCRIPT"; then
         echo; cat "$SCRIPT"

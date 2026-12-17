@@ -33,6 +33,27 @@ input() {
     printf '\n[[uart16550.input]]\nafter = "%s"\ndelay = %d\nbytes = "%s"\n' "$1" $(($2 * MS)) "$3"
 }
 
+# key AFTER DELAY_MS KEY: the key KEY (a QEMU key name) that the CI types on
+# the VirtIO keyboard DELAY_MS after the kernel printed AFTER: two QMP
+# `input-send-event` commands, the key going down and then up. The CI sends
+# the second once QEMU has answered the first; here it comes 1 ms later.
+key() {
+    printf '\n[[virtio_keyboard.input]]\nafter = "%s"\ndelay = %d\nkey = "%s"\ndown = true\n' "$1" $(($2 * MS)) "$3"
+    printf '\n[[virtio_keyboard.input]]\ndelay = %d\nkey = "%s"\ndown = false\n' $MS "$3"
+}
+
+# keyboard_machine: the board's machine with a VirtIO keyboard in the
+# transport after the GPU's (0x10006000, PLIC source 6), where QEMU puts
+# `-device virtio-keyboard-device` given after the RNG and the GPU. Only the
+# test that types on it has it: the kernel's keyboard driver gives the event
+# queue 3 entries, which KMiri reports (a split virtqueue has a power of 2),
+# so with the keyboard every test stops while the kernel starts.
+keyboard_machine() {
+    sed '/^\[\[virtio_mmio_empty\]\]$/{N;/\nbase_addr = 0x10006000$/d;}' "$KMIRI_BOARD/kmiri.toml"
+    printf '\n# A VirtIO keyboard, where QEMU puts it after the RNG and the GPU.\n'
+    printf '[[virtio_keyboard]]\nbase_addr = 0x10006000\nirq = 6\n'
+}
+
 # in_order FILE NEEDLE...: the needles are in FILE, in this order.
 in_order() {
     local rest
@@ -56,8 +77,9 @@ any_order() {
 }
 
 # run TEST APP SCRIPT INPUTS: plays SCRIPT with APP (empty: none) and INPUTS
-# typed into the console, in directory TEST; fails if KMiri reported undefined
-# behavior.
+# typed into the console or on the keyboard, in directory TEST; fails if KMiri
+# reported undefined behavior or stopped at something it reports otherwise
+# (as a driver doing what the device does not allow).
 run() {
     mkdir -p "$1" && cd "$1" || return 1
     cp "$3" "$1.toml" && printf '%s' "$4" > "$1.input.toml"
@@ -65,6 +87,10 @@ run() {
     KMIRI_EXTRA_TOML=$1.input.toml bash "$SCRIPT/script.sh" "$2" "$1.toml" "$CI/$1.native.log"
     if grep -q '^error: Undefined Behavior' "$1.kmiri.err"; then
         echo "FAIL $1: undefined behavior"
+        return 1
+    fi
+    if grep -q '^error: unsupported operation' "$1.kmiri.err"; then
+        echo "FAIL $1: $(grep -m1 '^error: unsupported operation' "$1.kmiri.err")"
         return 1
     fi
 }
@@ -167,7 +193,17 @@ test_syscall_return() {
         in_order syscall-return.kmiri.out "All tests succeeded" && check syscall-return ""
 }
 
-TESTS=(c_hello led-odd tock-logo led-odd-logo console hello-pconsole pconsole-help pconsole-list exit unexpected-rx syscall-return)
+# The keyboard is the CI's up arrow, which the board makes button 0.
+test_button_print() {
+    mkdir -p button_print && keyboard_machine > button_print/machine.toml &&
+        KMIRI_MACHINE=$PWD/button_print/machine.toml run button_print "$CI/button_print.tbf" \
+            "$CI/button_print.toml" "$(key "[TEST] Button Press" 100 up)" &&
+        in_order button_print.kmiri.out "[TEST] Button Press" "Button Press! Button: 0 Status: 0" &&
+        check button_print ""
+}
+
+TESTS=(c_hello led-odd tock-logo led-odd-logo console hello-pconsole pconsole-help pconsole-list exit unexpected-rx
+    syscall-return button_print)
 [ $# -gt 0 ] && TESTS=("$@")
 failed=0
 for t in "${TESTS[@]}"; do
