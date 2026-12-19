@@ -36,9 +36,9 @@
 //! - Every other CSR (`mtvec`, `mscratch`, `mepc`, `mtval`, counters) reads
 //!   back what was written and has no effect on the kernel.
 //! - Processes: KMiri does not execute process machine code. Where the kernel
-//!   switches to a process, a stand-in set by the board plays the process up
-//!   to its next trap ([`set_process_stand_in`]), such as the user script of
-//!   the KMiri config ([`script`]).
+//!   switches to a process, the user script of the KMiri config plays the
+//!   process up to its next trap ([`script`]), or a stand-in that the board
+//!   sets for a test of its own ([`set_process_stand_in`]).
 
 #![cfg_attr(not(test), no_std)]
 

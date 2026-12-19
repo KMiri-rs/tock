@@ -10,7 +10,9 @@
 #
 # usage: script.sh APP_TBF SCRIPT_TOML [NATIVE_LOG]
 #
-# APP_TBF empty: no application. For several processes, APP_TBF is the
+# APP_TBF empty: no application. SCRIPT_TOML without steps: each process (up
+# to the board's four) only waits for upcalls (fixtures/idle.toml). For
+# several processes, APP_TBF is the
 # application flash with the applications in it (apps.py) and SCRIPT_TOML a
 # `[user]` table that lists their scripts (`program = [...]`, paths absolute),
 # each with the address where the kernel starts its application (`entry`).
@@ -32,6 +34,7 @@ set -uo pipefail
 APP=${1:+$(realpath "$1")} SCRIPT=$(realpath "$2") NATIVE=${3:-}
 BOARD=$(cd "${KMIRI_BOARD:-$(dirname "$0")/..}" && pwd)
 OUT=$PWD/$(basename "$SCRIPT" .toml).kmiri
+IDLE=$(cd "$(dirname "$0")" && pwd)/fixtures/idle.toml
 
 # The machine with the process image loaded, the machine settings of
 # KMIRI_EXTRA_TOML (a file, if set: what the console receives), and the script
@@ -44,6 +47,8 @@ OUT=$PWD/$(basename "$SCRIPT" .toml).kmiri
         echo; cat "$SCRIPT"
     elif grep -q '^\[\[step\]\]' "$SCRIPT"; then
         printf '\n[user]\nprogram = "%s"\n' "$SCRIPT"
+    elif [ -n "$APP" ]; then
+        printf '\n[user]\nprogram = ["%s", "%s", "%s", "%s"]\n' "$IDLE" "$IDLE" "$IDLE" "$IDLE"
     fi
 } > "$OUT.toml"
 
