@@ -22,7 +22,7 @@ unsafe extern "Rust" {
     fn kern_miri_irq_source_set_enabled(vector: u8, enabled: bool);
     fn kern_miri_irq_source_is_pending(vector: u8) -> bool;
     fn kern_miri_register_irq_entry(entry: extern "Rust" fn(u8));
-    fn kern_miri_wait_for_interrupt();
+    fn kern_miri_wait_for_interrupt(enable_irq: bool);
     fn kern_miri_current_cpu() -> usize;
 }
 
@@ -248,9 +248,10 @@ pub unsafe fn reset() {
 }
 
 /// `wfi`: waits until an interrupt is pending and unmasked in `mie`, whether
-/// or not `mstatus.MIE` is set.
+/// or not `mstatus.MIE` is set. `wfi` leaves `mstatus.MIE` as it is, so the
+/// KMiri CPU's interrupt flag stays as it is too.
 pub fn wait_for_interrupt() {
-    unsafe { kern_miri_wait_for_interrupt() }
+    unsafe { kern_miri_wait_for_interrupt(false) }
 }
 
 /// The semihosting trap: operation `command` with the parameter `arg0`.
