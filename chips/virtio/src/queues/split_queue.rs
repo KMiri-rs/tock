@@ -17,6 +17,7 @@ use core::cell::Cell;
 use core::cmp;
 
 use kernel::ErrorCode;
+use kernel::dma_notify::{self, Direction};
 use kernel::platform::dma_fence::DmaFence;
 use kernel::utilities::cells::OptionalCell;
 use kernel::utilities::dma_slice::{DmaSubSliceMut, DmaSubSliceMutImmut};
@@ -919,6 +920,14 @@ impl<const MAX_QUEUE_SIZE: usize, F: DmaFence> Virtqueue
 
         self.queue_number.set(queue_number);
         self.initialized.set(true);
+
+        // The transport gives the device the addresses of the rings next
+        // (`physical_addresses`): they are the device's for as long as the
+        // queue lives. It reads the descriptors and the available ring, and
+        // writes the used ring.
+        dma_notify::map(core::ptr::from_ref(self.descriptors), 1, Direction::DeviceReads);
+        dma_notify::map(core::ptr::from_ref(self.available_ring), 1, Direction::DeviceReads);
+        dma_notify::map(core::ptr::from_ref(self.used_ring), 1, Direction::DeviceWrites);
     }
 }
 
