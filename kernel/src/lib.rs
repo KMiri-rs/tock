@@ -168,6 +168,7 @@ pub mod collections;
 pub mod component;
 pub mod debug;
 pub mod deferred_call;
+pub mod dma_notify;
 pub mod dynamic_binary_storage;
 pub mod errorcode;
 pub mod grant;
