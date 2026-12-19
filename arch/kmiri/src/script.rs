@@ -2,9 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // Copyright Tock Contributors 2026.
 
-//! A process stand-in that plays the user script of the KMiri config: the
+//! The process stand-in that plays the user script of the KMiri config: the
 //! steps of `[user] program` that KMiri hands out one by one through
-//! `kern_miri_user_step`, as it does for the ports of other kernels.
+//! `kern_miri_user_step`, as it does for the ports of other kernels. It plays
+//! every process unless a board sets a stand-in of its own
+//! ([`crate::set_process_stand_in`]). A config whose processes have no
+//! script of their own can give them one that only waits for upcalls
+//! (`script/fixtures/idle.toml` of the `qemu_rv64_virt-kmiri` board).
 //!
 //! The script is closed-loop: a step may use what earlier system calls
 //! returned in this run (`$name`, `$name.1` .. `$name.3` for `a0` .. `a3`),
@@ -33,7 +37,6 @@
 use crate::{ProcessContext, ProcessTrap, current_pmp, pmp, user_mode_interrupt};
 
 unsafe extern "Rust" {
-    fn kern_miri_user_script() -> bool;
     fn kern_miri_user_step(
         ctx: usize,
         pc: *mut usize,
@@ -45,18 +48,8 @@ unsafe extern "Rust" {
 const LOAD_ACCESS_FAULT: usize = 5;
 const STORE_ACCESS_FAULT: usize = 7;
 
-/// Uses the user script of the KMiri config, if it has one, as the process
-/// stand-in. Returns whether it does.
-pub fn install() -> bool {
-    // SAFETY: a KMiri query without arguments.
-    if !unsafe { kern_miri_user_script() } {
-        return false;
-    }
-    crate::set_process_stand_in(stand_in);
-    true
-}
-
-fn stand_in(process: &mut ProcessContext) -> ProcessTrap {
+/// Plays `process` from its user script up to its next trap.
+pub(crate) fn stand_in(process: &mut ProcessContext) -> ProcessTrap {
     // The kernel returns to the process in `a0` .. `a3`: the result of its
     // last system call, the arguments of an upcall, or those of its start.
     let mut ret = process.a(0);

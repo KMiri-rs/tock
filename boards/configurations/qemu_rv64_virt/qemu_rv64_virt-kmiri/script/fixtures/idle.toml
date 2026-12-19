@@ -1,0 +1,9 @@
+# A process that only waits for upcalls: `yield-wait`, and again each time
+# the kernel resumes it in an upcall. script.sh plays it for the processes of
+# an application that has no script of its own.
+
+[[step]]   # yield-wait
+label = "wait"
+nr = 0
+args = ["1"]
+then = "wait"

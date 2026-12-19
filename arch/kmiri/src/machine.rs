@@ -424,8 +424,9 @@ pub type ProcessStandIn = fn(&mut ProcessContext) -> ProcessTrap;
 static PROCESS_STAND_IN: core::sync::atomic::AtomicPtr<()> =
     core::sync::atomic::AtomicPtr::new(core::ptr::null_mut());
 
-/// Sets the code that plays the processes. KMiri does not execute process
-/// machine code; the board's test configuration provides what the processes
+/// Sets the code that plays the processes, instead of the user script of the
+/// KMiri config ([`crate::script`]). KMiri does not execute process machine
+/// code; a board's test that drives the processes itself provides what they
 /// do at the system call boundary.
 pub fn set_process_stand_in(stand_in: ProcessStandIn) {
     PROCESS_STAND_IN.store(stand_in as *mut (), Ordering::Relaxed);
@@ -455,12 +456,12 @@ pub fn run_process(
     }
 
     let stand_in = PROCESS_STAND_IN.load(Ordering::Relaxed);
-    assert!(
-        !stand_in.is_null(),
-        "KMiri: a process runs, but no process stand-in is set"
-    );
-    // SAFETY: only `set_process_stand_in` stores here, and it stores a `ProcessStandIn`.
-    let stand_in: ProcessStandIn = unsafe { core::mem::transmute(stand_in) };
+    let stand_in: ProcessStandIn = if stand_in.is_null() {
+        crate::script::stand_in
+    } else {
+        // SAFETY: only `set_process_stand_in` stores here, and it stores a `ProcessStandIn`.
+        unsafe { core::mem::transmute(stand_in) }
+    };
     let mut context = ProcessContext {
         regs,
         pc,

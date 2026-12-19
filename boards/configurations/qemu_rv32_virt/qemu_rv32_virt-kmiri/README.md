@@ -25,8 +25,8 @@ This board has no Makefile: on QEMU, use `boards/qemu_rv32_virt`. If the
 native image's layout changes, the `[layout]` values in `kmiri.toml` need to
 follow (`llvm-nm` on the native `qemu_rv32_virt` image).
 
-KMiri does not execute process machine code. The board's process stand-in
-waits for upcalls, or plays the user script of `kmiri.toml`, as
+KMiri does not execute process machine code. A process is played from the
+user script of `kmiri.toml`, as
 `boards/configurations/qemu_rv64_virt/qemu_rv64_virt-kmiri/script` describes
 (run `script.sh` with `KMIRI_BOARD` set to this directory and `KMIRI_TARGET`
 to `riscv32imac-unknown-none-elf`, and the native run with

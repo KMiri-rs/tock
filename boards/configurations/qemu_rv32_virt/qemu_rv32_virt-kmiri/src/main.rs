@@ -182,15 +182,6 @@ pub unsafe fn main() {
     );
 }
 
-/// A process under KMiri, which does not execute process machine code: it
-/// waits for upcalls (`yield-wait`).
-#[cfg(miri)]
-fn process_stand_in(process: &mut kmiri::ProcessContext) -> kmiri::ProcessTrap {
-    process.set_a(0, 1); // yield-wait
-    process.set_a(4, 0); // system call class: yield
-    kmiri::ProcessTrap::EnvCall
-}
-
 /// Entry point under KMiri: the interpreter starts here, where the hardware
 /// would start at `rv32i::initialize_ram_jump_to_main`.
 #[cfg(miri)]
@@ -200,10 +191,6 @@ fn miri_start(_argc: isize, _argv: *const *const u8) -> isize {
         kmiri::reset();
         // QEMU's command line (the board's Makefile) gives the hart Smepmp.
         kmiri::enable_smepmp();
-        kmiri::set_process_stand_in(process_stand_in);
-        // The user script of `kmiri.toml` (`[user] program`), if it has one,
-        // replaces the stand-in above.
-        kmiri::script::install();
         main();
     }
     0
