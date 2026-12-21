@@ -104,7 +104,12 @@ def main():
                 n = int(args[3], 0)
                 data, text[:n] = bytes(text[:n]), b""
                 step(write=args[2], data=data)
-            step(nr=NR[kind], args=args, expect=expect(ret), comment=line)
+            regs = expect(ret)
+            if kind == "memop" and int(args[0], 0) == 3:
+                # The end of the process's memory, which depends on the size of
+                # the kernel's process struct and so on the port.
+                regs = regs[:1]
+            step(nr=NR[kind], args=args, expect=regs, comment=line)
         elif line.startswith("yield. which: WaitFor"):
             # The upcall it waits for: the schedule line next to it.
             j = i + 1

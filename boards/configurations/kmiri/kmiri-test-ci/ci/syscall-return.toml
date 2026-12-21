@@ -3,8 +3,9 @@
 # run (syscall-return.native.log): the test calls the kernel's test driver
 # (0xb0000) for each return variant of each system call class and prints
 # whether the variant arrived as it should. The steps check each register
-# the kernel returns (`expect`) against the native run, and have the process
-# print what the application printed. 588 steps.
+# the kernel returns (`expect`) against the native run, but for the end of the
+# process's memory (memop 3), which depends on the port; and they have the
+# process print what the application printed. 588 steps.
 
 [[step]]   # memop(0, 0x80300b20) = Success
 nr = 5
@@ -2096,7 +2097,7 @@ expect = ["135", "$start.1+0xb28", "0x33"]
 [[step]]   # memop(3, 0x0) = SuccessPtr(CapabilityPtr { ptr: 0x80301b48 })
 nr = 5
 args = ["3", "0"]
-expect = ["136", "$start.1+0x1b48"]
+expect = "136"
 
 [[step]]
 write = "$start.1+0xb28"

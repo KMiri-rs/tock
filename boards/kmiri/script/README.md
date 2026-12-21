@@ -100,7 +100,8 @@ answers.
 
 `script/trace2script.py OUT.native.log > STEPS.toml` writes the steps from the
 native run's trace: its system calls in order, each returned value checked
-against the native run, with the text of each console write taken from the
+against the native run, but for the end of the process's memory (memop 3),
+which depends on the port, with the text of each console write taken from the
 console output. It does for applications whose behavior the trace shows, such
 as libtock-c's `tests/syscall-return`; what an application computes from data
 the trace does not show (the character it read, the picture it drew) must be

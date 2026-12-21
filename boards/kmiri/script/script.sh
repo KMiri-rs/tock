@@ -79,10 +79,13 @@ trace() {
 # the start and the length of its memory. The kernel keeps its process struct
 # at the top of that memory, and the struct holds the processor's registers and
 # protection regions as the port keeps them: the length is not the native one
-# and is compared on its own.
+# and is compared on its own. The kernel also prints where the memory ends when
+# it loads the process, and memop 3 returns it.
 START='^(\[[0-9]+\]) (function_call @0x[0-9a-f]+\(0x80[0-9a-f]{6}, 0x80[0-9a-f]{6}, )(0x[0-9a-f]+)'
 norm() {
     trace "$1" | sed -E -e "s/$START/\1 \2L/;t" \
+        -e 's/^(\[[0-9]+\] flash=[^ ]* ram=0x[0-9A-F]+-)0x[0-9A-F]+/\1E/' \
+        -e 's/^(\[[0-9]+\] memop\(3, 0x0\) = SuccessPtr\(CapabilityPtr \{ ptr: )0x[0-9a-f]+/\1E/' \
         -e 's/SuccessU32\([0-9]+\)/SuccessU32(T)/' \
         -e 's/^(\[[0-9]+\] cmd\(0x0, 6, )0x[0-9a-f]+/\1T/' \
         -e 's/^(\[[0-9]+\] (function_call|schedule\[0x0:0\]) @0x[0-9a-f]+\()0x[0-9a-f]+, 0x[0-9a-f]+/\1T, T/'

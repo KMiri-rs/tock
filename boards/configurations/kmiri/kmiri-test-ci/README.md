@@ -56,3 +56,19 @@ the RNG and the GPU (its native run is made with `--device
 virtio-keyboard-device` last): the CI's up arrow, which the board makes button
 0, goes down 100 ms after the process has printed "[TEST] Button Press" and up
 1 ms later (`[[virtio_keyboard.input]]`).
+
+As the kernel is, KMiri reports undefined behavior in the nine tests in which
+a process allows a buffer: tock/tock#4332 (see "Fixtures" in
+`boards/kmiri/script/README.md`). `led-odd` and `pconsole-help` pass, and
+`button_print` stops while the kernel starts, at the keyboard's event queue of
+3 entries. With those two fixed (the queue given 4 entries), the twelve pass,
+and the system calls of each process are those of the native run except in
+`console`, `tock-logo` and `led-odd-logo`: there the console input, and the
+GPU's answer to the frame the process writes, come sooner in machine time than
+on QEMU, before the process yields to wait for them, and the kernel schedules
+the upcall before the process's `yield` rather than after it.
+
+The memory of a process is 160 bytes shorter than natively, which `script.sh`
+prints on its own: the kernel keeps its `ProcessStandard` at the top of that
+memory, and here it holds 128 bytes of registers instead of 272 and 208 bytes
+of memory protection regions instead of 224.
