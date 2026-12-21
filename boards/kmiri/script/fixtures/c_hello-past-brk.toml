@@ -1,0 +1,16 @@
+# Negative control: c_hello, but printf's buffer lies past the break, which
+# the kernel's memory protection does not let the process write. The process
+# faults at that step, as on the hardware.
+
+[[step]]
+nr = 5
+args = ["0", "$start.1+0xaf8"]
+expect = "128"
+
+[[step]]
+write = "$start.1+0xaf8"
+data = "Hello World!\r\n"
+
+[[step]]
+nr = 6
+args = ["0", "0"]

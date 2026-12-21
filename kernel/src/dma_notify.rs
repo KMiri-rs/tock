@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // Copyright Tock Contributors 2026.
 
-//! Tells the KMiri interpreter which memory the kernel hands to DMA devices
-//! and when it takes it back, so that it checks each access of a device
-//! against what the driver handed over. In a native build these functions do
-//! nothing.
+//! Tells the KMiri interpreter which memory devices may access.
+//!
+//! The kernel says what it hands to DMA devices and when it takes it back, so
+//! that KMiri checks each access of a device against what the driver handed
+//! over. In a native build these functions do nothing.
 //!
 //! The buffers of [`dma_slice`](crate::utilities::dma_slice) are handed over
 //! when they are made and taken back by their `take`. Memory that a driver
@@ -45,21 +46,29 @@ mod imp {
     use core::mem::size_of;
 
     unsafe extern "Rust" {
-        fn kern_miri_dma_map(ptr: *const u8, len: usize, dir: usize);
-        fn kern_miri_dma_unmap(ptr: *const u8, len: usize);
+        fn kern_miri_dma_map(daddr: usize, ptr: *mut u8, len: usize, dir: usize);
+        fn kern_miri_dma_unmap(daddr: usize, len: usize);
     }
 
     /// The kernel hands the `count` values of `T` at `ptr` to devices.
     pub fn map<T>(ptr: *const T, count: usize, direction: Direction) {
         // SAFETY: A notification, which KMiri checks.
-        unsafe { kern_miri_dma_map(ptr.cast(), count * size_of::<T>(), direction as usize) }
+        unsafe {
+            // This machine translates no device addresses.
+            kern_miri_dma_map(
+                ptr.addr(),
+                ptr.cast_mut().cast(),
+                count * size_of::<T>(),
+                direction as usize,
+            )
+        }
     }
 
     /// The kernel takes back the `count` values of `T` at `ptr`, which it
     /// handed over by `map` with the same `ptr` and `count`.
     pub fn unmap<T>(ptr: *const T, count: usize) {
         // SAFETY: A notification, which KMiri checks.
-        unsafe { kern_miri_dma_unmap(ptr.cast(), count * size_of::<T>()) }
+        unsafe { kern_miri_dma_unmap(ptr.addr(), count * size_of::<T>()) }
     }
 }
 

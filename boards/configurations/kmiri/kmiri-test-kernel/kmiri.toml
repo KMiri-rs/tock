@@ -1,0 +1,77 @@
+# Licensed under the Apache License, Version 2.0 or the MIT License.
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# Copyright Tock Contributors 2026.
+
+# KMiri machine for the kmiri-test-kernel board: one CPU, no page table and no
+# device but the console.
+page_table = false
+# The interpreter places its own allocations top-down from `total_mem_size`;
+# the room above the board's RAM keeps them out of it.
+total_mem_size = 0x90000000
+stack_mem_size = 0x100000
+
+# Where applications and their memory are: the symbols of the native board's
+# linker script, with the values of its release image, so that processes lie
+# where they do natively.
+[layout]
+_sapps = 0x80100000
+_eapps = 0x80200000
+_sappmem = 0x8021bd1c
+_eappmem = 0x80400000
+
+[clock]
+nanos_per_basic_block = 100
+
+# The eight VirtIO MMIO transports that the board's chip knows
+# (`chips/kmiri_chip/src/virtio_mmio.rs`).
+
+# The kernel's console.
+[[virtio_console]]
+base_addr = 0x10001000
+irq = 1
+
+[[virtio_mmio_empty]]
+base_addr = 0x10002000
+irq = 2
+[[virtio_mmio_empty]]
+base_addr = 0x10003000
+irq = 3
+[[virtio_mmio_empty]]
+base_addr = 0x10004000
+irq = 4
+[[virtio_mmio_empty]]
+base_addr = 0x10005000
+irq = 5
+[[virtio_mmio_empty]]
+base_addr = 0x10006000
+irq = 6
+[[virtio_mmio_empty]]
+base_addr = 0x10007000
+irq = 7
+[[virtio_mmio_empty]]
+base_addr = 0x10008000
+irq = 8
+
+# Memory under the devices' registers: the drivers hold references to them.
+# Accesses to the registers themselves go to the devices.
+[[kalloc]]
+name = "VirtioMmio"
+base_addr = 0x10001000
+size = 0x8000
+align = 0x1000
+
+# Application flash (`_sapps.._eapps`): empty, no application is installed.
+[[kalloc]]
+name = "Apps"
+base_addr = 0x80100000
+size = 0x100000
+align = 0x1
+
+# Application memory (`_sappmem.._eappmem`). The kernel carves process
+# memory from it, and from the top of each process's memory the grant
+# pointers, the upcall queue, the process struct and the grants; it reports
+# each of those blocks (`kernel/src/object_notify.rs`).
+[[pool]]
+name = "AppMem"
+base_addr = 0x8021bd1c
+size = 0x1e42e4

@@ -247,6 +247,10 @@ impl<'a, T: immutable_from_into_bytes::ImmutableFromIntoBytes> DmaSliceMut<'a, T
 
     /// As [`new`](Self::new), for a DMA operation that accesses the buffer
     /// as `direction` says.
+    ///
+    /// # Safety
+    ///
+    /// As for [`new`](Self::new).
     unsafe fn new_with_direction(
         slice: &mut [T],
         fence: impl DmaFence,
@@ -577,6 +581,10 @@ impl<'a, T: immutable_from_into_bytes::ImmutableFromIntoBytes> DmaSubSliceMut<'a
 
     /// As [`new`](Self::new), for a DMA operation that accesses the buffer
     /// as `direction` says.
+    ///
+    /// # Safety
+    ///
+    /// As for [`new`](Self::new).
     unsafe fn new_with_direction(
         sub_slice_mut: SubSliceMut<'_, T>,
         fence: impl DmaFence,
@@ -599,7 +607,11 @@ impl<'a, T: immutable_from_into_bytes::ImmutableFromIntoBytes> DmaSubSliceMut<'a
             dma_sub_slice_mut.as_mut_ptr(),
             dma_sub_slice_mut.len(),
         ));
-        dma_notify::map(dma_sub_slice_mut.as_mut_ptr(), dma_sub_slice_mut.len(), direction);
+        dma_notify::map(
+            dma_sub_slice_mut.as_mut_ptr(),
+            dma_sub_slice_mut.len(),
+            direction,
+        );
 
         dma_sub_slice_mut
     }

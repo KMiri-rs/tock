@@ -590,12 +590,62 @@ dependencies = [
 [[package]]
 name = "kmiri"
 version = "0.2.4-dev"
+dependencies = [
+ "kernel",
+]
 
 [[package]]
 name = "kmiri-test-capsules"
 version = "0.2.4-dev"
 dependencies = [
  "kernel",
+]
+
+[[package]]
+name = "kmiri-test-ci"
+version = "0.2.4-dev"
+dependencies = [
+ "capsules-core",
+ "capsules-extra",
+ "capsules-system",
+ "components",
+ "kernel",
+ "kmiri_board",
+]
+
+[[package]]
+name = "kmiri-test-kernel"
+version = "0.2.4-dev"
+dependencies = [
+ "capsules-core",
+ "capsules-extra",
+ "capsules-system",
+ "components",
+ "kernel",
+ "kmiri-test-capsules",
+ "kmiri_board",
+]
+
+[[package]]
+name = "kmiri_board"
+version = "0.2.4-dev"
+dependencies = [
+ "capsules-core",
+ "capsules-extra",
+ "capsules-system",
+ "components",
+ "kernel",
+ "kmiri",
+ "kmiri_chip",
+]
+
+[[package]]
+name = "kmiri_chip"
+version = "0.2.4-dev"
+dependencies = [
+ "kernel",
+ "kmiri",
+ "virtio",
 ]
 
 [[package]]
@@ -1418,22 +1468,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "qemu_rv32_virt-kmiri"
-version = "0.2.4-dev"
-dependencies = [
- "capsules-core",
- "capsules-extra",
- "capsules-system",
- "components",
- "kernel",
- "kmiri",
- "qemu_rv32_virt",
- "qemu_rv32_virt_chip",
- "rv32i",
- "tock_build_scripts",
-]
-
-[[package]]
 name = "qemu_rv32_virt-syscall-return-test"
 version = "0.2.4-dev"
 dependencies = [
@@ -1513,22 +1547,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "qemu_rv64_virt-kmiri"
-version = "0.2.4-dev"
-dependencies = [
- "capsules-core",
- "capsules-extra",
- "capsules-system",
- "components",
- "kernel",
- "kmiri",
- "qemu_rv64_virt",
- "qemu_rv64_virt_chip",
- "rv64i",
- "tock_build_scripts",
-]
-
-[[package]]
 name = "qemu_rv64_virt-test-ci"
 version = "0.2.4-dev"
 dependencies = [
@@ -1541,38 +1559,6 @@ dependencies = [
  "qemu_rv64_virt_chip",
  "rv64i",
  "sifive",
- "tock_build_scripts",
-]
-
-[[package]]
-name = "qemu_rv64_virt-test-ci-kmiri"
-version = "0.2.4-dev"
-dependencies = [
- "capsules-core",
- "capsules-extra",
- "capsules-system",
- "components",
- "kernel",
- "kmiri",
- "qemu_rv64_virt",
- "qemu_rv64_virt_chip",
- "rv64i",
- "sifive",
- "tock_build_scripts",
-]
-
-[[package]]
-name = "qemu_rv64_virt-test-kernel-kmiri"
-version = "0.2.4-dev"
-dependencies = [
- "capsules-core",
- "capsules-extra",
- "capsules-system",
- "components",
- "kernel",
- "kmiri",
- "kmiri-test-capsules",
- "qemu_rv64_virt",
  "tock_build_scripts",
 ]
 
@@ -1714,7 +1700,6 @@ name = "riscv"
 version = "0.2.4-dev"
 dependencies = [
  "kernel",
- "kmiri",
  "riscv-csr",
  "tock-registers 0.11.0",
 ]
@@ -1723,7 +1708,6 @@ dependencies = [
 name = "riscv-csr"
 version = "0.1.0"
 dependencies = [
- "kmiri",
  "tock-registers 0.11.0",
 ]
 
