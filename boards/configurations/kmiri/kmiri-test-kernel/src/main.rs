@@ -245,15 +245,22 @@ impl KernelResources<kmiri_board::ChipHw> for Platform {
 /// Where KMiri starts the kernel. The first program argument, if any, names the
 /// case to run.
 #[unsafe(no_mangle)]
-unsafe fn miri_start(argc: isize, argv: *const *const u8) -> isize {
+fn miri_start(argc: isize, argv: *const *const u8) -> isize {
     if argc > 1 {
-        let name = core::ffi::CStr::from_ptr(argv.add(1).read().cast()).to_bytes();
+        // SAFETY: KMiri passes `argc` arguments, each a C string.
+        let name = unsafe { core::ffi::CStr::from_ptr(argv.add(1).read().cast()) }.to_bytes();
         match CASES.iter().find(|(n, _)| n.as_bytes() == name) {
             Some((_, case)) => CASE.0.set(*case),
             None => panic!("unknown case"),
         }
     }
 
+    // SAFETY: KMiri calls this function once, at the start.
+    unsafe { main() }
+}
+
+/// Main function, called once at the start.
+unsafe fn main() -> ! {
     let main_loop_capability = create_capability!(capabilities::MainLoopCapability);
 
     let (board_kernel, base_platform, chip) = kmiri_board::start();

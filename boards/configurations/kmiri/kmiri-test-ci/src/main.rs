@@ -115,7 +115,13 @@ impl KernelResources<kmiri_board::ChipHw> for Platform {
 
 /// Where KMiri starts the kernel.
 #[unsafe(no_mangle)]
-unsafe fn miri_start(_argc: isize, _argv: *const *const u8) -> isize {
+fn miri_start(_argc: isize, _argv: *const *const u8) -> isize {
+    // SAFETY: KMiri calls this once, at the start.
+    unsafe { main() }
+}
+
+/// Main function, called once at the start.
+unsafe fn main() -> ! {
     let main_loop_capability = create_capability!(capabilities::MainLoopCapability);
 
     let (board_kernel, base_platform, chip) = kmiri_board::start();

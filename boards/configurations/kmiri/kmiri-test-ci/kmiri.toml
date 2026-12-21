@@ -10,12 +10,21 @@ page_table = false
 total_mem_size = 0x90000000
 stack_mem_size = 0x100000
 
-# Where applications and their memory are: the symbols of the native board's
-# linker script, with the values of its release image, so that processes lie
-# where they do natively.
+# Linker script symbols, with the values of the native board's image: where the
+# kernel is, which the process console prints, and where applications and their
+# memory are.
 [layout]
+_stext = 0x80000000
+_etext = 0x8001c200
+_srodata = 0x80013fce
 _sapps = 0x80100000
 _eapps = 0x80200000
+_sstack = 0x80200000
+_estack = 0x80208000
+_srelocate = 0x80208000
+_erelocate = 0x80208018
+_szero = 0x80208020
+_ezero = 0x8021bd1c
 _sappmem = 0x8021bd1c
 _eappmem = 0x80400000
 
