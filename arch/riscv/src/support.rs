@@ -6,7 +6,7 @@
 
 use crate::csr::{CSR, mstatus::mstatus};
 
-#[cfg(all(riscv, not(riscv_kmiri)))]
+#[cfg(riscv)]
 #[inline(always)]
 /// NOP instruction
 pub fn nop() {
@@ -16,22 +16,12 @@ pub fn nop() {
     }
 }
 
-#[cfg(all(riscv, not(riscv_kmiri)))]
+#[cfg(riscv)]
 #[inline(always)]
 /// Wait For Interrupt (WFI) instruction.
 pub unsafe fn wfi() {
     use core::arch::asm;
     asm!("wfi", options(nomem, nostack));
-}
-
-/// NOP instruction, under KMiri.
-#[cfg(riscv_kmiri)]
-pub fn nop() {}
-
-/// Wait For Interrupt (WFI) instruction, under KMiri.
-#[cfg(riscv_kmiri)]
-pub unsafe fn wfi() {
-    kmiri::wait_for_interrupt();
 }
 
 /// Single-core critical section operation

@@ -2,51 +2,24 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // Copyright Tock Contributors 2026.
 
-//! The RISC-V machine under KMiri: what stands in for the instructions that
-//! KMiri cannot interpret.
+//! The architecture layer for KMiri.
 //!
-//! KMiri runs the kernel in an interpreter for Rust, which has no meaning for
-//! inline assembly. Tock keeps its RISC-V assembly in a few places of
-//! `arch/riscv` and `libraries/riscv-csr`, each with a non-assembly branch for
-//! host builds. Under KMiri (Miri on the bare-metal target) those places call
-//! this crate, and the rest of the kernel, the chip and the board run
-//! unchanged. Outside KMiri this crate holds only the PMP decision ([`pmp`]);
-//! Miri on a host target (`cargo miri test`) gets the host mocks as before.
+//! KMiri runs the kernel in an interpreter for Rust. The machine it gives the
+//! kernel is no real CPU: it has no registers, no instructions and no
+//! interrupt controller. The kernel asks for what it needs by calling
+//! functions of the interpreter ([`machine`]): the time, a timer, interrupt
+//! lines, the next step of a user program.
 //!
-//! This crate keeps the machine-mode CSR file and does what the hardware and
-//! the trap entry assembly do when a trap is taken. Interrupts themselves,
-//! the clock and the devices belong to the KMiri machine; this crate reaches
-//! them through the `kern_miri_*` functions.
-//!
-//! What is modelled:
-//!
-//! - `mstatus.MIE` is the interrupt flag of the KMiri CPU. The other bits of
-//!   `mstatus` read back what was written.
-//! - `mie`: the machine software, timer and external interrupt bits mask and
-//!   unmask those interrupts in the KMiri machine. Reset value 0.
-//! - `mip`: those three bits show whether the device raises the interrupt.
-//!   Writes to them are ignored.
-//! - `mcause`: set to the trap's cause when a trap is taken.
-//! - `pmpcfg*`, `pmpaddr*` (on RV64, address bits 55..2 only) and, on a hart
-//!   with Smepmp ([`enable_smepmp`]), the `mseccfg` bits MML, MMWP and RLB:
-//!   16 entries; writes to locked entries are ignored, and so are the other
-//!   writes QEMU ignores ([`pmp`]). They decide which accesses a process may
-//!   make ([`ProcessContext::store`]). The kernel's own accesses are not
-//!   checked against locked entries or `mseccfg.MML`.
-//! - Every other CSR (`mtvec`, `mscratch`, `mepc`, `mtval`, counters) reads
-//!   back what was written and has no effect on the kernel.
-//! - Processes: KMiri does not execute process machine code. Where the kernel
-//!   switches to a process, the user script of the KMiri config plays the
-//!   process up to its next trap ([`script`]), or a stand-in that the board
-//!   sets for a test of its own ([`set_process_stand_in`]).
+//! This crate implements the kernel's architecture traits on those functions:
+//! the system call boundary ([`syscall`]), memory protection ([`mpu`]), the
+//! DMA fence ([`dma_fence`]) and the thread ID ([`thread_id`]). No code of
+//! another architecture crate runs under KMiri.
 
-#![cfg_attr(not(test), no_std)]
+#![no_std]
 
-pub mod pmp;
-
-#[cfg(all(miri, target_os = "none"))]
-mod machine;
-#[cfg(all(miri, target_os = "none"))]
-pub use machine::*;
-#[cfg(all(miri, target_os = "none"))]
-pub mod script;
+pub mod dma_fence;
+pub mod interrupts;
+pub mod machine;
+pub mod mpu;
+pub mod syscall;
+pub mod thread_id;

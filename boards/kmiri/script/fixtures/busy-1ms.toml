@@ -1,0 +1,118 @@
+# kmiri-busy (busy.c) as a user script: the application sets an alarm a second
+# ahead, then computes for longer than that without a system call, and only
+# then waits for the alarm. On the hardware the alarm interrupt traps out of user
+# mode during the computation, and the kernel schedules the upcall before the
+# process yields, as the native trace shows. Here the `run` step is that
+# computation: 2 s of machine time with the process in user mode. See
+# exit.toml for the rest. The alarm is a second ahead, not less: under KMiri,
+# with 100 ns for each basic block, the kernel's own work
+# between two system calls (its trace output above all) takes up to about a
+# tenth of a second of machine time.
+
+[[step]]   # memop: brk
+nr = 5
+args = ["0", "$start.1+0xaf0"]
+expect = "128"
+
+[[step]]   # memop: stack end (for debugging)
+nr = 5
+args = ["10", "$start.1+0x800"]
+expect = "128"
+
+[[step]]   # memop: heap start (for debugging)
+nr = 5
+args = ["11", "$start.1+0xaf0"]
+expect = "128"
+
+[[step]]   # memop: sbrk(0), where the heap ends
+nr = 5
+args = ["1", "0"]
+name = "heap"
+expect = "136"
+
+[[step]]   # memop: sbrk(0x408), malloc's first block (stdout's buffer)
+nr = 5
+args = ["1", "0x408"]
+expect = "136"
+
+[[step]]   # printf puts the text into stdout's buffer
+write = "$heap.1+8"
+data = "Busy.\n"
+
+[[step]]   # read-only allow(console, write buffer)
+nr = 4
+args = ["1", "1", "$heap.1+8", "6"]
+expect = "135"
+
+[[step]]   # command(console, write, 6 bytes)
+nr = 2
+args = ["1", "1", "6", "0"]
+expect = "128"
+
+[[step]]   # yield-wait-for(console, write done)
+nr = 0
+args = ["2", "1", "1"]
+expect = "6"
+
+[[step]]   # unallow
+nr = 4
+args = ["1", "1", "0", "0"]
+expect = "135"
+
+[[step]]   # command(alarm, now)
+nr = 2
+args = ["0", "2", "0", "0"]
+name = "now"
+expect = "129"
+
+[[step]]   # command(alarm, frequency)
+nr = 2
+args = ["0", "1", "0", "0"]
+name = "freq"
+expect = "129"
+
+[[step]]   # subscribe(alarm, alarm_fired, upcall, no data)
+nr = 1
+args = ["0", "0", "$start+0x7c", "0"]
+expect = "134"
+
+[[step]]   # command(alarm, set relative to now, a second)
+nr = 2
+args = ["0", "6", "$now.1", "$freq.1"]
+expect = "129"
+
+[[step]]   # control: only 1 ms in user mode, the alarm is still to come
+run = "1000000"
+
+[[step]]   # yield-wait: the upcall is already scheduled, the kernel runs it
+nr = 0
+args = ["1"]
+name = "fired"
+
+[[step]]
+write = "$heap.1+8"
+data = "Done.\n"
+
+[[step]]
+nr = 4
+args = ["1", "1", "$heap.1+8", "6"]
+expect = "135"
+
+[[step]]
+nr = 2
+args = ["1", "1", "6", "0"]
+expect = "128"
+
+[[step]]
+nr = 0
+args = ["2", "1", "1"]
+expect = "6"
+
+[[step]]
+nr = 4
+args = ["1", "1", "0", "0"]
+expect = "135"
+
+[[step]]   # exit-terminate(0)
+nr = 6
+args = ["0", "0"]
