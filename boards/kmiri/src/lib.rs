@@ -21,6 +21,7 @@ use kernel::platform::SyscallDriverLookup;
 use kernel::utilities::single_thread_value::SingleThreadValue;
 use kernel::{create_capability, debug, static_init};
 use kmiri::dma_fence::KmiriDmaFence;
+pub use kmiri::machine::start as take_boot_info;
 use kmiri::mpu::KmiriMpu;
 use kmiri_chip::chip::{KmiriChip, KmiriDefaultPeripherals};
 use kmiri_chip::timer::Timer;

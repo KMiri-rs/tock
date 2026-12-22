@@ -246,6 +246,8 @@ impl KernelResources<kmiri_board::ChipHw> for Platform {
 /// case to run.
 #[unsafe(no_mangle)]
 fn miri_start(argc: isize, argv: *const *const u8) -> isize {
+    // SAFETY: These are the arguments of `miri_start`.
+    unsafe { kmiri_board::take_boot_info(argc, argv) };
     if argc > 1 {
         // SAFETY: KMiri passes `argc` arguments, each a C string.
         let name = unsafe { core::ffi::CStr::from_ptr(argv.add(1).read().cast()) }.to_bytes();

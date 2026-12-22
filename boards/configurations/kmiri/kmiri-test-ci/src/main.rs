@@ -115,7 +115,9 @@ impl KernelResources<kmiri_board::ChipHw> for Platform {
 
 /// Where KMiri starts the kernel.
 #[unsafe(no_mangle)]
-fn miri_start(_argc: isize, _argv: *const *const u8) -> isize {
+fn miri_start(argc: isize, argv: *const *const u8) -> isize {
+    // SAFETY: These are the arguments of `miri_start`.
+    unsafe { kmiri_board::take_boot_info(argc, argv) };
     // SAFETY: KMiri calls this once, at the start.
     unsafe { main() }
 }
