@@ -29,8 +29,11 @@ mod imp {
 mod imp {
     unsafe extern "Rust" {
         fn kern_miri_object_born(ptr: *mut u8, size: usize, align: usize) -> *mut u8;
-        fn kern_miri_object_died(ptr: *mut u8) -> *mut u8;
+        fn kern_miri_object_died(ptr: *mut u8, size: usize, align: usize) -> *mut u8;
     }
+
+    /// What KMiri takes for both size and alignment if they are unknown.
+    const LAYOUT_UNKNOWN: usize = usize::MAX;
 
     /// After the kernel carved `size` bytes aligned to `align` at `ptr`.
     /// Returns the pointer to use for the block.
@@ -39,11 +42,12 @@ mod imp {
         unsafe { kern_miri_object_born(ptr, size, align) }
     }
 
-    /// When the kernel stops using the block at `ptr`.
+    /// When the kernel stops using the block at `ptr`. It does not keep the
+    /// layout of a grant.
     pub(crate) fn died(ptr: *mut u8) {
         // SAFETY: The kernel no longer uses the block at `ptr`.
         unsafe {
-            kern_miri_object_died(ptr);
+            kern_miri_object_died(ptr, LAYOUT_UNKNOWN, LAYOUT_UNKNOWN);
         }
     }
 }
