@@ -38,7 +38,7 @@ primitives! {
     fn kern_miri_time_now() -> u64;
     fn kern_miri_timer_set(deadline: u64);
     fn kern_miri_power_off(code: u32) -> !;
-    fn kern_miri_user_step(ctx: usize, regs: *mut UserRegs, out: *mut usize) -> usize;
+    fn kern_miri_user_step(ctx: usize, pos: *mut UserPosition, why: *mut UserEntry);
 }
 
 /// The CPU that runs this.
@@ -153,26 +153,31 @@ pub fn power_off(code: u32) -> ! {
     unsafe { primitive::kern_miri_power_off(code) }
 }
 
-/// The registers of a user program, as far as the kernel sees them.
+/// Where a user program goes on. The kernel sets it, and [`user_step`] moves it on.
 #[derive(Clone, Copy, Debug, Default)]
 #[repr(C)]
-pub struct UserRegs {
-    /// Where the program goes on.
+pub struct UserPosition {
     pub pc: usize,
     pub sp: usize,
     pub tls: usize,
-    /// The number of the system call (Tock's class) and its arguments.
-    pub nr: usize,
-    pub args: [usize; 6],
-    /// The results of a system call, or the arguments of an upcall.
-    pub ret: [usize; 4],
+    /// What the kernel hands to the program: the results of a system call, or
+    /// the arguments of an upcall.
+    pub values: [usize; 4],
+}
+
+/// Why a user program stopped, as KMiri tells it: the kind, and what the kind
+/// tells.
+#[repr(C)]
+struct UserEntry {
+    kind: usize,
+    words: [usize; 7],
 }
 
 /// Why a user program stopped.
 #[derive(Clone, Copy, Debug)]
 pub enum UserEvent {
-    /// It made the system call that its registers hold.
-    SystemCall,
+    /// It made the system call of class `nr` with the arguments `args`.
+    SystemCall { nr: usize, args: [usize; 6] },
     /// It computed for a while, or an interrupt takes the CPU out of it.
     Interrupt,
     /// It is about to access `len` bytes of memory at `addr`. If the machine's
@@ -187,16 +192,26 @@ pub enum UserEvent {
 
 /// Runs a user program up to its next event. `ctx` tells the programs apart,
 /// and `access_allowed` answers an [`UserEvent::Access`] of the last call.
-pub fn user_step(ctx: usize, regs: &mut UserRegs, access_allowed: bool) -> UserEvent {
-    let mut out = [usize::from(access_allowed), 0, 0];
-    // SAFETY: `regs` and the three words of `out` are valid for reads and writes.
-    match unsafe { primitive::kern_miri_user_step(ctx, regs, out.as_mut_ptr()) } {
-        0 => UserEvent::SystemCall,
+pub fn user_step(ctx: usize, position: &mut UserPosition, access_allowed: bool) -> UserEvent {
+    // Of the last entry KMiri reads the answer to an access only: this kernel
+    // makes no program repeat a system call.
+    let mut why = UserEntry {
+        kind: 3,
+        words: [0, 0, 0, usize::from(access_allowed), 0, 0, 0],
+    };
+    // SAFETY: Both are valid for reads and writes.
+    unsafe { primitive::kern_miri_user_step(ctx, position, &mut why) };
+    let words = why.words;
+    match why.kind {
+        0 => {
+            let [nr, args @ ..] = words;
+            UserEvent::SystemCall { nr, args }
+        }
         2 => UserEvent::Interrupt,
         3 => UserEvent::Access {
-            addr: out[0],
-            len: out[1],
-            write: out[2] != 0,
+            addr: words[0],
+            len: words[1],
+            write: words[2] != 0,
         },
         // A page fault (1) needs a page table, which this machine has not.
         kind => panic!("KMiri: unexpected event {kind} of a user program"),
