@@ -37,7 +37,6 @@ primitives! {
     fn kern_miri_irq_line_ack(line: u32);
     fn kern_miri_time_now() -> u64;
     fn kern_miri_timer_set(deadline: u64);
-    fn kern_miri_console_write(ptr: *const u8, len: usize);
     fn kern_miri_power_off(code: u32) -> !;
     fn kern_miri_user_step(ctx: usize, regs: *mut UserRegs, out: *mut usize) -> usize;
 }
@@ -116,10 +115,35 @@ pub fn timer_set(deadline: u64) {
     unsafe { primitive::kern_miri_timer_set(deadline) }
 }
 
+/// The transmit register of the console, a UART that is always ready.
+static CONSOLE: core::sync::atomic::AtomicPtr<u8> =
+    core::sync::atomic::AtomicPtr::new(core::ptr::null_mut());
+
+/// Takes what this layer needs from the boot information that KMiri passes to `miri_start`.
+///
+/// # Safety
+///
+/// The arguments are those of `miri_start`.
+pub unsafe fn start(argc: isize, argv: *const *const u8) {
+    // SAFETY: The pointer to the boot information follows the null pointer at the end of the
+    // arguments. Its word 0 is its version, its word 12 the pointer to the register.
+    unsafe {
+        let info = (*argv.offset(argc + 1)).cast::<usize>();
+        assert_eq!(*info, 1);
+        CONSOLE.store(
+            *info.add(12).cast::<*mut u8>(),
+            core::sync::atomic::Ordering::Relaxed,
+        );
+    }
+}
+
 /// Writes to the machine's console.
 pub fn console_write(bytes: &[u8]) {
-    // SAFETY: The pointer and the length are those of a slice.
-    unsafe { primitive::kern_miri_console_write(bytes.as_ptr(), bytes.len()) }
+    let register = CONSOLE.load(core::sync::atomic::Ordering::Relaxed);
+    for &byte in bytes {
+        // SAFETY: It is the transmit register.
+        unsafe { register.write_volatile(byte) };
+    }
 }
 
 /// Ends the run. `code`, up to 255, is the exit status of KMiri, which itself
