@@ -5,8 +5,8 @@
 # Copyright Tock Contributors 2026.
 
 # Tock's QEMU CI tests (`tools/ci/qemu-virt-ci-runner`,
-# `boards/qemu_rv64_virt.rs`) on this board under KMiri, the system calls of
-# each application taken from its step file (`boards/kmiri/script`). A test passes when
+# `boards/qemu_rv64_virt.rs`) on this board under KMiri, with each application
+# as a Rust program (`tock/` of KMiri-rs' user-programs). A test passes when
 # KMiri reports no undefined behavior, the kernel prints the CI's needles and,
 # for the tests that draw, the screen has the CI's SHA-256. The system calls
 # are also compared with those of the native run (NAME.native.log). See
@@ -15,13 +15,15 @@
 # usage: ci/ci.sh [TEST ...]    (default: all those KMiri can run)
 #
 # Each test runs in directory TEST of the current directory. Environment:
-# MIRIFLAGS_EXTRA (default -Zmiri-tree-borrows), as for script.sh.
+# MIRIFLAGS_EXTRA (default -Zmiri-tree-borrows), as for script.sh; USER_PROGRAMS,
+# where user-programs is (default: beside this tree, as in KMiri-rs).
 
 set -uo pipefail
 
 CI=$(cd "$(dirname "$0")" && pwd)
 SCRIPT=$(cd "$CI/../../../../kmiri/script" && pwd)
 FIX=$SCRIPT/fixtures
+USER_PROGRAMS=${USER_PROGRAMS:-$CI/../../../../../../user-programs}
 export KMIRI_BOARD=$(cd "$CI/.." && pwd)
 export MIRIFLAGS_EXTRA=${MIRIFLAGS_EXTRA--Zmiri-tree-borrows}
 # The machine is timed in nanoseconds.
@@ -76,15 +78,16 @@ any_order() {
     done
 }
 
-# run TEST APP STEPS INPUTS: runs STEPS with APP (empty: none) and INPUTS
+# run TEST APP PROGRAM INPUTS: runs PROGRAM as APP (both empty: none) with INPUTS
 # typed into the console or on the keyboard, in directory TEST; fails if KMiri
 # reported undefined behavior or stopped at something it reports otherwise
 # (as a driver doing what the device does not allow).
 run() {
     mkdir -p "$1" && cd "$1" || return 1
-    cp "$3" "$1.toml" && printf '%s' "$4" > "$1.input.toml"
+    : > "$1.toml" && printf '%s' "$4" > "$1.input.toml"
     echo "== $1"
-    KMIRI_EXTRA_TOML=$1.input.toml bash "$SCRIPT/script.sh" "$2" "$1.toml" "$CI/$1.native.log"
+    [ -z "$3" ] || bash "$USER_PROGRAMS/build.sh" "tock/$3" program || return 1
+    KMIRI_USER_PROGRAM=${3:+$PWD/program} KMIRI_EXTRA_TOML=$1.input.toml bash "$SCRIPT/script.sh" "$2" "$1.toml" "$CI/$1.native.log"
     if grep -q '^error: Undefined Behavior' "$1.kmiri.err"; then
         echo "FAIL $1: undefined behavior"
         return 1
@@ -95,16 +98,13 @@ run() {
     fi
 }
 
-# run2 TEST APP1 STEPS1 APP2 STEPS2 INPUTS: as run, with two applications
-# in flash as tockloader puts them: APP1 is linked for the start of the
-# application flash and APP2 for 0x10000 on. The kernel starts each where its
-# native trace shows its first `function_call`.
+# run2 TEST APP1 APP2 PROGRAMS INPUTS: as run, with two applications in flash
+# as tockloader puts them: APP1 is linked for the start of the application flash
+# and APP2 for 0x10000 on.
 run2() {
     mkdir -p "$1" || return 1
-    python3 "$SCRIPT/apps.py" "$1/$1.apps" "$2" "$4@0x10000" || return 1
-    printf '[user]\nprogram = [\n    { file = "%s", entry = 0x801000a8 },\n    { file = "%s", entry = 0x801100a8 },\n]\n' \
-        "$3" "$5" > "$1/$1.user.toml"
-    run "$1" "$PWD/$1/$1.apps" "$PWD/$1/$1.user.toml" "$6"
+    python3 "$SCRIPT/apps.py" "$1/$1.apps" "$2" "$3@0x10000" || return 1
+    run "$1" "$PWD/$1/$1.apps" "$4" "$5"
 }
 
 # check TEST HASH: the run ended as it should, with the screen of HASH
@@ -123,73 +123,73 @@ check() {
 }
 
 test_c_hello() {
-    run c_hello "$FIX/c_hello.tbf" "$FIX/c_hello.toml" "" &&
+    run c_hello "$FIX/c_hello.tbf" c_hello "" &&
         in_order c_hello.kmiri.out "Hello World!" && check c_hello ""
 }
 
 # The screen is taken 500 ms after "Entering main loop.": under KMiri, the
 # screen once the processes have exited and the kernel waits.
 test_led_odd() {
-    run led-odd "$FIX/led-odd.tbf" "$CI/led-odd.toml" "" &&
+    run led-odd "$FIX/led-odd.tbf" led_odd "" &&
         in_order led-odd.kmiri.out "Entering main loop." &&
         check led-odd c4d49a185592f23074ae5b83caa7d506967fbe8f93a547fa60de93bc2ddd282f
 }
 
 test_tock_logo() {
-    run tock-logo "$CI/tock-logo.tbf" "$CI/tock-logo.toml" "" &&
+    run tock-logo "$CI/tock-logo.tbf" tock_logo "" &&
         in_order tock-logo.kmiri.out "Entering main loop." &&
         check tock-logo 4150b38c3cf468a388c0a09eb309ac8c480f692599cc0fc3e2684e0fafb5463d
 }
 
 test_led_odd_logo() {
-    run2 led-odd-logo "$FIX/led-odd.tbf" "$CI/led-odd.toml" \
-        "$CI/tock-logo.0x80110080.tbf" "$CI/tock-logo.toml" "" &&
+    run2 led-odd-logo "$FIX/led-odd.tbf" "$CI/tock-logo.0x80110080.tbf" \
+        led_odd+tock_logo "" &&
         in_order led-odd-logo.kmiri.out "Entering main loop." &&
         check led-odd-logo bfec0b5a3c5b72edb6128c7c9b6690b56d7ac93e1047d9ef45a22be0c9b4d4fa
 }
 
 test_console() {
-    run console "$CI/console.tbf" "$CI/console.toml" \
+    run console "$CI/console.tbf" console \
         "$(input "Entering main loop." 30 a; input "Got character: 'a'" 100 R)" &&
         in_order console.kmiri.out "Entering main loop." "Got character: 'a'" "Got character: 'R'" &&
         check console ""
 }
 
 test_hello_pconsole() {
-    run hello-pconsole "$FIX/c_hello.tbf" "$FIX/c_hello.toml" "$(input "" 100 '\n\r')" &&
+    run hello-pconsole "$FIX/c_hello.tbf" c_hello "$(input "" 100 '\n\r')" &&
         any_order hello-pconsole.kmiri.out "Hello World!" "tock$" && check hello-pconsole ""
 }
 
 test_pconsole_help() {
-    run pconsole-help "" "$CI/pconsole-help.toml" "$(input "" 500 'help\n\r')" &&
+    run pconsole-help "" "" "$(input "" 500 'help\n\r')" &&
         in_order pconsole-help.kmiri.out "Valid commands are: help status list stop start fault boot terminate process kernel reset panic console-start console-stop" &&
         check pconsole-help ""
 }
 
-# `blink` never exits: its steps end waiting after a second of blinking
-# (blink.toml), and the native run was stopped later. The CI's needles are
-# looked for in the process console's list, as the kernel's loading messages
-# also name the processes.
+# `blink` never exits: the program ends waiting after a second of blinking, and
+# the native run was stopped later. The CI's needles are looked for in the
+# process console's list, as the kernel's loading messages also name the
+# processes.
 test_pconsole_list() {
-    NATIVE_LONGER=1 run2 pconsole-list "$FIX/c_hello.tbf" "$FIX/c_hello.toml" \
-        "$CI/blink.0x80110080.tbf" "$CI/blink.toml" "$(input "" 500 'list\n\r')" &&
+    NATIVE_LONGER=1 run2 pconsole-list "$FIX/c_hello.tbf" "$CI/blink.0x80110080.tbf" \
+        c_hello+blink "$(input "" 500 'list\n\r')" &&
         sed -n '/ PID  *ShortID  *Name/,$p' pconsole-list.kmiri.out > pconsole-list.list &&
         any_order pconsole-list.list "blink" "c_hello" && check pconsole-list ""
 }
 
 test_exit() {
-    run exit "$FIX/exit.tbf" "$FIX/exit.toml" "$(input "Exiting." 500 'list\n\r')" &&
+    run exit "$FIX/exit.tbf" exit "$(input "Exiting." 500 'list\n\r')" &&
         in_order exit.kmiri.out "Testing exit." "Exiting." &&
         in_order exit.kmiri.out "exit" "Terminated" && check exit ""
 }
 
 test_unexpected_rx() {
-    run unexpected-rx "$FIX/c_hello.tbf" "$FIX/c_hello.toml" "$(input "" 0 a)" &&
+    run unexpected-rx "$FIX/c_hello.tbf" c_hello "$(input "" 0 a)" &&
         in_order unexpected-rx.kmiri.out "Hello World!" && check unexpected-rx ""
 }
 
 test_syscall_return() {
-    run syscall-return "$CI/syscall-return.tbf" "$CI/syscall-return.toml" "" &&
+    run syscall-return "$CI/syscall-return.tbf" syscall_return "" &&
         in_order syscall-return.kmiri.out "All tests succeeded" && check syscall-return ""
 }
 
@@ -197,7 +197,7 @@ test_syscall_return() {
 test_button_print() {
     mkdir -p button_print && keyboard_machine > button_print/machine.toml &&
         KMIRI_MACHINE=$PWD/button_print/machine.toml run button_print "$CI/button_print.tbf" \
-            "$CI/button_print.toml" "$(key "[TEST] Button Press" 100 up)" &&
+            button_print "$(key "[TEST] Button Press" 100 up)" &&
         in_order button_print.kmiri.out "[TEST] Button Press" "Button Press! Button: 0 Status: 0" &&
         check button_print ""
 }

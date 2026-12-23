@@ -30,6 +30,7 @@ members = [
     "boards/imix",
     "boards/imxrt1050-evkb",
     "boards/kmiri",
+    "boards/kmiri/user-program",
     "boards/lpc55s69-evk",
     "boards/litex/arty",
     "boards/litex/sim",

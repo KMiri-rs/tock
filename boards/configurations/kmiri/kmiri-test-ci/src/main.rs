@@ -113,9 +113,18 @@ impl KernelResources<kmiri_board::ChipHw> for Platform {
     }
 }
 
+extern crate kmiri_user_program;
+
+// SAFETY: The crate `kmiri_user_program` defines it, with this signature.
+unsafe extern "Rust" {
+    /// Tells KMiri which functions are the applications (`boards/kmiri/user-program`).
+    safe fn kmiri_user_program();
+}
+
 /// Where KMiri starts the kernel.
 #[unsafe(no_mangle)]
 fn miri_start(argc: isize, argv: *const *const u8) -> isize {
+    kmiri_user_program();
     // SAFETY: These are the arguments of `miri_start`.
     unsafe { kmiri_board::take_boot_info(argc, argv) };
     // SAFETY: KMiri calls this once, at the start.
