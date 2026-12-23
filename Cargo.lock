@@ -624,6 +624,7 @@ dependencies = [
  "components",
  "kernel",
  "kmiri-test-capsules",
+ "kmiri-user-program",
  "kmiri_board",
 ]
 

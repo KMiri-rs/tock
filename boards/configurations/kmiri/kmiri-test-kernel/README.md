@@ -12,9 +12,12 @@ on the console:
   instead (see `CASES` in `src/main.rs`). Each case has a control
   (`<case>-control`) that uses the same kernel interface as intended. The
   grant cases need a loaded process: give the `Apps` region of `kmiri.toml` an
-  application image (`file = "<image>.tbf"`) and the process its system calls
-  (`[user] program`, a file in `steps/`). KMiri does not execute the machine
-  code of a process.
+  application image (`file = "<image>.tbf"`) and link the program that the
+  process runs, `driver_a` or `driver_b` of KMiri-rs' `user-programs/tock/`:
+  `build.sh tock/driver_a <dir>`, then
+  `cargo miri run --config 'paths=["<dir>"]'`. (`steps/` has the same as
+  `[user] program` files.) KMiri does not execute the machine code of a
+  process.
 
 `kmiri.toml` describes the machine: one CPU and a console.
 

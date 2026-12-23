@@ -8,7 +8,7 @@
 //! by default the tests of that board that need no hardware ([`test`]), one
 //! after another. The first program argument can instead name one case of
 //! `kmiri-test-capsules` ([`CASES`]). The grant cases need a loaded process,
-//! whose system calls are the steps in `steps/`.
+//! which is a program of KMiri-rs' `user-programs/tock/`.
 
 #![no_std]
 #![no_main]
@@ -242,10 +242,19 @@ impl KernelResources<kmiri_board::ChipHw> for Platform {
     }
 }
 
+extern crate kmiri_user_program;
+
+// SAFETY: The crate `kmiri_user_program` defines it, with this signature.
+unsafe extern "Rust" {
+    /// Tells KMiri which functions are the applications (`boards/kmiri/user-program`).
+    safe fn kmiri_user_program();
+}
+
 /// Where KMiri starts the kernel. The first program argument, if any, names the
 /// case to run.
 #[unsafe(no_mangle)]
 fn miri_start(argc: isize, argv: *const *const u8) -> isize {
+    kmiri_user_program();
     // SAFETY: These are the arguments of `miri_start`.
     unsafe { kmiri_board::take_boot_info(argc, argv) };
     if argc > 1 {
