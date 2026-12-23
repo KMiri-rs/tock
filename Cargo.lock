@@ -610,6 +610,7 @@ dependencies = [
  "capsules-system",
  "components",
  "kernel",
+ "kmiri-user-program",
  "kmiri_board",
 ]
 
@@ -625,6 +626,10 @@ dependencies = [
  "kmiri-test-capsules",
  "kmiri_board",
 ]
+
+[[package]]
+name = "kmiri-user-program"
+version = "0.1.0"
 
 [[package]]
 name = "kmiri_board"

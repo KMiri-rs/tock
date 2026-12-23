@@ -12,6 +12,7 @@ edition.workspace = true
 components = { path = "../../../components" }
 kernel = { path = "../../../../kernel" }
 kmiri_board = { path = "../../../kmiri" }
+kmiri-user-program = { path = "../../../kmiri/user-program" }
 
 capsules-core = { path = "../../../../capsules/core" }
 capsules-extra = { path = "../../../../capsules/extra" }

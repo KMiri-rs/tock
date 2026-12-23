@@ -1,0 +1,15 @@
+# Licensed under the Apache License, Version 2.0 or the MIT License.
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# Copyright Tock Contributors 2026.
+
+# The applications under KMiri that are Rust functions. script.sh puts the crate
+# that KMIRI_USER_PROGRAM names in the place of this one (Cargo's `paths`): the
+# name and the version have to be the same.
+[package]
+name = "kmiri-user-program"
+version = "0.1.0"
+authors.workspace = true
+edition.workspace = true
+
+[lints]
+workspace = true

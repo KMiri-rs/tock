@@ -21,6 +21,8 @@
 # screen of a `[[virtio_gpu]]`) to NAME.kmiri.FILE there.
 # Environment: MIRIFLAGS_EXTRA (more Miri flags, e.g. -Zmiri-tree-borrows),
 # KMIRI_BOARD (the board's directory, default the kmiri-test-ci board),
+# KMIRI_USER_PROGRAM (a crate with applications that are Rust functions, of
+# KMiri-rs' user-programs/: STEPS_TOML then only gives the output its name),
 # KMIRI_MACHINE (its machine, default the board's kmiri.toml), KMIRI_TARGET
 # (default that of the native runs), NATIVE_LONGER (set: the native run went
 # on after the steps end, for an application that never exits and whose steps
@@ -42,7 +44,9 @@ IDLE=$(cd "$(dirname "$0")" && pwd)/fixtures/idle.toml
     sed -e "${APP:+/^name = \"Apps\"/,/^align/ s|^align = 0x1\$|align = 0x1\\nfile = \"$APP\"|}" \
         -e 's|^screendump = "\([^/][^"]*\)"|screendump = "'"$OUT"'.\1"|' "${KMIRI_MACHINE:-$BOARD/kmiri.toml}"
     [ -n "${KMIRI_EXTRA_TOML:-}" ] && { echo; cat "$KMIRI_EXTRA_TOML"; }
-    if grep -q '^\[user\]' "$SCRIPT"; then
+    if [ -n "${KMIRI_USER_PROGRAM:-}" ]; then
+        :
+    elif grep -q '^\[user\]' "$SCRIPT"; then
         echo; cat "$SCRIPT"
     elif grep -q '^\[\[step\]\]' "$SCRIPT"; then
         printf '\n[user]\nprogram = "%s"\n' "$SCRIPT"
@@ -55,11 +59,11 @@ cd "$BOARD"
 # The board is `no_std`: `core` from the toolchain's own sysroot.
 export MIRI_SYSROOT=${MIRI_SYSROOT:-$(rustc --print sysroot)}
 MIRIFLAGS="-Zkmiri-toml=$OUT.toml -Zmiri-permissive-provenance ${MIRIFLAGS_EXTRA:-}" \
-    cargo miri run -q --target "${KMIRI_TARGET:-riscv64imac-unknown-none-elf}" \
+    cargo miri run -q ${KMIRI_USER_PROGRAM:+--config "paths=[\"$KMIRI_USER_PROGRAM\"]"} --target "${KMIRI_TARGET:-riscv64imac-unknown-none-elf}" \
     --features kernel/trace_syscalls,kernel/debug_load_processes > "$OUT.out" 2> "$OUT.err"
 echo "KMiri exit status $?: $(grep -c '^error: Undefined Behavior' "$OUT.err") undefined behavior reported"
 grep -E '^error' "$OUT.err" | head -3
-grep -c '^\[kmiri user\] .*step [0-9]*: returned' "$OUT.err" | sed 's/^/system calls that returned to the steps: /'
+grep -cE '^\[kmiri user\] .*(step [0-9]*:|[0-9]+) returned' "$OUT.err" | sed 's/^/system calls that returned to the steps: /'
 
 [ -n "$NATIVE" ] || exit 0
 # The kernel's trace lines ("[PROCESS] ..."), timer values left out. A line

@@ -31,8 +31,9 @@ The CI tests
 ------------
 
 `ci/ci.sh [TEST ...]` runs the CI's tests under KMiri, in directory TEST of the
-current directory: the CI's application, its system calls taken from its step
-file (see `boards/kmiri/script`), the console input the test types
+current directory: the CI's application, as a Rust program (`tock/` of KMiri-rs'
+`user-programs`, found beside this tree or in `$USER_PROGRAMS`), the console
+input the test types
 (`[[virtio_console.input]]`), and the checks of the CI: its needles in the
 console output and, for the tests that draw, the SHA-256 of the screen, taken
 once the kernel waits with its process exited. A test fails if KMiri reports
@@ -41,15 +42,13 @@ undefined behavior.
 It also compares the system calls with those of the native run,
 `ci/TEST.native.log`: the `qemu_rv64_virt-test-ci` image on QEMU with the RNG
 and the GPU only, made with `boards/kmiri/script/native.py` and the test's
-input. The step files are those of `boards/kmiri/script/fixtures` and, for the
-applications only these tests run, `ci/*.toml`; `syscall-return.toml` is
-written by `trace2script.py` from its native run.
+input. The step files (`boards/kmiri/script/fixtures` and
+`ci/*.toml`) play the same applications with `script.sh`.
 
-`led-odd-logo` and `pconsole-list` run two processes, each with its own step
-file: `ci/tock-logo.0x80110080.tbf` and `ci/blink.0x80110080.tbf` are the
-second applications, built for the second place in flash, and `ci/blink.toml`
-is `blink` on this board, which has LEDs. `blink` never exits; its steps end
-waiting after a second of blinking, and its system calls are compared with the
+`led-odd-logo` and `pconsole-list` run two processes, each its own program:
+`ci/tock-logo.0x80110080.tbf` and `ci/blink.0x80110080.tbf` are the
+second applications, built for the second place in flash. `blink` never exits;
+the program ends waiting after a second of blinking, and its system calls are compared with the
 native run's up to there. `button_print` runs on the board's machine with the
 VirtIO keyboard added before the GPU, where QEMU puts it when attached after
 the RNG and the GPU (its native run is made with `--device
