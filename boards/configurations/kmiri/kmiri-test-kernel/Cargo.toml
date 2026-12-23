@@ -17,6 +17,7 @@ capsules-system = { path = "../../../../capsules/system" }
 components = { path = "../../../components" }
 kernel = { path = "../../../../kernel" }
 kmiri_board = { path = "../../../kmiri" }
+kmiri-user-program = { path = "../../../kmiri/user-program" }
 
 [lints]
 workspace = true
