@@ -178,8 +178,8 @@ struct UserEntry {
 pub enum UserEvent {
     /// It made the system call of class `nr` with the arguments `args`.
     SystemCall { nr: usize, args: [usize; 6] },
-    /// It computed for a while, or an interrupt takes the CPU out of it.
-    Interrupt,
+    /// An interrupt, as the interrupt entry gets one of the kernel.
+    Interrupt { kind: u32, line: u32 },
     /// It is about to access `len` bytes of memory at `addr`. If the machine's
     /// memory protection allows that, the next [`user_step`] says so and the
     /// access is made.
@@ -207,7 +207,10 @@ pub fn user_step(ctx: usize, position: &mut UserPosition, access_allowed: bool) 
             let [nr, args @ ..] = words;
             UserEvent::SystemCall { nr, args }
         }
-        2 => UserEvent::Interrupt,
+        2 => UserEvent::Interrupt {
+            kind: words[0] as u32,
+            line: words[1] as u32,
+        },
         3 => UserEvent::Access {
             addr: words[0],
             len: words[1],

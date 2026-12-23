@@ -102,18 +102,8 @@ pub fn any_pending() -> bool {
     timer_fired() || pending_line().is_some()
 }
 
-/// The CPU is in a user program: takes the interrupts that are pending. Returns
-/// whether there is now something for the main loop to handle.
-///
-/// Must be called with interrupts disabled, and returns with them disabled.
-pub(crate) fn take_from_user() -> bool {
-    machine::irq_enable();
-    user_mode();
-    machine::irq_disable();
-    any_pending()
+/// An interrupt took the CPU out of a user program: notes it, as [`entry`]
+/// does. Interrupts are disabled.
+pub(crate) fn from_user(kind: u32, line: u32) {
+    entry(kind, line);
 }
-
-/// Where the CPU is in user mode with interrupts enabled. It is a function of
-/// its own so that a KMiri config can name this point.
-#[inline(never)]
-fn user_mode() {}

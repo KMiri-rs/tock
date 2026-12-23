@@ -82,10 +82,9 @@ impl<'a> SysCall<'a> {
                     }
                     access_allowed = true;
                 }
-                UserEvent::Interrupt => {
-                    if interrupts::take_from_user() {
-                        return ContextSwitchReason::Interrupted;
-                    }
+                UserEvent::Interrupt { kind, line } => {
+                    interrupts::from_user(kind, line);
+                    return ContextSwitchReason::Interrupted;
                 }
             }
         }
