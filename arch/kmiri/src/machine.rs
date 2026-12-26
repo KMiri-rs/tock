@@ -10,14 +10,14 @@
 macro_rules! primitives {
     ($(fn $name:ident($($arg:ident: $ty:ty),*) $(-> $ret:ty)?;)*) => {
         #[cfg(miri)]
-        mod primitive {
+        pub(crate) mod primitive {
             use super::*;
             unsafe extern "Rust" {
                 $(pub fn $name($($arg: $ty),*) $(-> $ret)?;)*
             }
         }
         #[cfg(not(miri))]
-        mod primitive {
+        pub(crate) mod primitive {
             use super::*;
             $(pub unsafe fn $name($(_: $ty),*) $(-> $ret)? {
                 unimplemented!()
@@ -39,6 +39,10 @@ primitives! {
     fn kern_miri_timer_set(deadline: u64);
     fn kern_miri_power_off(code: u32) -> !;
     fn kern_miri_user_step(ctx: usize, pos: *mut UserPosition, why: *mut UserEntry);
+    fn kern_miri_object_born(ptr: *mut u8, size: usize, align: usize) -> *mut u8;
+    fn kern_miri_object_died(ptr: *mut u8, size: usize, align: usize) -> *mut u8;
+    fn kern_miri_dma_map(daddr: usize, ptr: *mut u8, len: usize, dir: usize);
+    fn kern_miri_dma_unmap(daddr: usize, len: usize);
 }
 
 /// The CPU that runs this.
@@ -168,7 +172,7 @@ pub struct UserPosition {
 /// Why a user program stopped, as KMiri tells it: the kind, and what the kind
 /// tells.
 #[repr(C)]
-struct UserEntry {
+pub(crate) struct UserEntry {
     kind: usize,
     words: [usize; 7],
 }

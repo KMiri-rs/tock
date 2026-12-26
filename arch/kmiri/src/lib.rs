@@ -12,7 +12,8 @@
 //!
 //! This crate implements the kernel's architecture traits on those functions:
 //! the system call boundary ([`syscall`]), memory protection ([`mpu`]), the
-//! DMA fence ([`dma_fence`]) and the thread ID ([`thread_id`]). No code of
+//! DMA fence ([`dma_fence`]) and the thread ID ([`thread_id`]), and the hooks of
+//! its memory management ([`memory_hooks`]). No code of
 //! another architecture crate runs under KMiri.
 
 #![no_std]
@@ -20,6 +21,7 @@
 pub mod dma_fence;
 pub mod interrupts;
 pub mod machine;
+pub mod memory_hooks;
 pub mod mpu;
 pub mod syscall;
 pub mod thread_id;

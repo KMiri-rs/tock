@@ -91,12 +91,27 @@
 //! ```
 
 use core::marker::PhantomData;
+use core::mem::size_of;
 use core::ops::Range;
 use core::ptr::{self, NonNull};
 
 use super::leasable_buffer::{SubSlice, SubSliceMut, SubSliceMutImmut};
-use crate::dma_notify::{self, Direction};
+use crate::memory_hooks::{self, DmaDirection};
 use crate::platform::dma_fence::DmaFence;
+
+/// Tells the architecture that devices may access the `count` values at `ptr`.
+fn hand_to_devices<T>(ptr: *const T, count: usize, direction: DmaDirection) {
+    let len = count * size_of::<T>();
+    // Devices see memory at the address that the kernel uses.
+    memory_hooks::dma_mapped(ptr.addr(), ptr.cast_mut().cast(), len, direction);
+}
+
+/// Tells the architecture that devices may no longer access the `count` values
+/// at `ptr`, which `hand_to_devices` handed over with the same `ptr` and
+/// `count`.
+fn take_from_devices<T>(ptr: *const T, count: usize) {
+    memory_hooks::dma_unmapped(ptr.addr(), count * size_of::<T>());
+}
 
 /// An immutable buffer that can be safely used for read-only DMA operations.
 ///
@@ -138,7 +153,7 @@ impl<'a, T: immutable_from_into_bytes::ImmutableFromIntoBytes> DmaSlice<'a, T> {
         let mut_slice_ptr: *mut [T] = ptr::from_ref(slice).cast_mut();
         fence.release::<T>(mut_slice_ptr);
         // A `DmaSlice` has no `take`: the slice stays handed over.
-        dma_notify::map(slice.as_ptr(), slice.len(), Direction::DeviceReads);
+        hand_to_devices(slice.as_ptr(), slice.len(), DmaDirection::ToDevice);
 
         DmaSlice { slice }
     }
@@ -242,7 +257,7 @@ impl<'a, T: immutable_from_into_bytes::ImmutableFromIntoBytes> DmaSliceMut<'a, T
     #[must_use]
     pub unsafe fn new(slice: &mut [T], fence: impl DmaFence) -> DmaSliceMut<'_, T> {
         // SAFETY: As for this function.
-        unsafe { Self::new_with_direction(slice, fence, Direction::DeviceReadsWrites) }
+        unsafe { Self::new_with_direction(slice, fence, DmaDirection::Bidirectional) }
     }
 
     /// As [`new`](Self::new), for a DMA operation that accesses the buffer
@@ -254,7 +269,7 @@ impl<'a, T: immutable_from_into_bytes::ImmutableFromIntoBytes> DmaSliceMut<'a, T
     unsafe fn new_with_direction(
         slice: &mut [T],
         fence: impl DmaFence,
-        direction: Direction,
+        direction: DmaDirection,
     ) -> DmaSliceMut<'_, T> {
         let dma_slice_mut = DmaSliceMut {
             slice_ptr: NonNull::from_mut(slice),
@@ -265,7 +280,7 @@ impl<'a, T: immutable_from_into_bytes::ImmutableFromIntoBytes> DmaSliceMut<'a, T
         // operations initiated by an MMIO read or write operation after this
         // function returns:
         fence.release::<T>(dma_slice_mut.slice_ptr.as_ptr());
-        dma_notify::map(dma_slice_mut.as_mut_ptr(), dma_slice_mut.len(), direction);
+        hand_to_devices(dma_slice_mut.as_mut_ptr(), dma_slice_mut.len(), direction);
 
         dma_slice_mut
     }
@@ -300,7 +315,7 @@ impl<'a, T: immutable_from_into_bytes::ImmutableFromIntoBytes> DmaSliceMut<'a, T
     /// this function and the caller must ensure no future operations will occur
     /// using the underlying buffer.
     pub unsafe fn take(mut self, fence: impl DmaFence) -> &'a mut [T] {
-        dma_notify::unmap(self.as_mut_ptr(), self.len());
+        take_from_devices(self.as_mut_ptr(), self.len());
 
         // Ensure that any reads from Rust to the buffer described by
         // `slice_ptr` issued _after_ this function returns reflect all writes
@@ -367,7 +382,7 @@ impl<'a, T: immutable_from_into_bytes::ImmutableFromIntoBytes> DmaSliceMutImmut<
         // which write to the slice, and hence it can be safely dropped without
         // risk of concurrent modifications or incoherence.
         DmaSliceMutImmut::Mutable(unsafe {
-            DmaSliceMut::new_with_direction(slice, fence, Direction::DeviceReads)
+            DmaSliceMut::new_with_direction(slice, fence, DmaDirection::ToDevice)
         })
     }
 
@@ -465,7 +480,7 @@ impl<'a, T: immutable_from_into_bytes::ImmutableFromIntoBytes> DmaSubSlice<'a, T
             // portion of the `SubSlice`.
             sub_slice.len(),
         ));
-        dma_notify::map(sub_slice.as_ptr(), sub_slice.len(), Direction::DeviceReads);
+        hand_to_devices(sub_slice.as_ptr(), sub_slice.len(), DmaDirection::ToDevice);
 
         DmaSubSlice { sub_slice }
     }
@@ -576,7 +591,7 @@ impl<'a, T: immutable_from_into_bytes::ImmutableFromIntoBytes> DmaSubSliceMut<'a
         fence: impl DmaFence,
     ) -> DmaSubSliceMut<'_, T> {
         // SAFETY: As for this function.
-        unsafe { Self::new_with_direction(sub_slice_mut, fence, Direction::DeviceReadsWrites) }
+        unsafe { Self::new_with_direction(sub_slice_mut, fence, DmaDirection::Bidirectional) }
     }
 
     /// As [`new`](Self::new), for a DMA operation that accesses the buffer
@@ -588,7 +603,7 @@ impl<'a, T: immutable_from_into_bytes::ImmutableFromIntoBytes> DmaSubSliceMut<'a
     unsafe fn new_with_direction(
         sub_slice_mut: SubSliceMut<'_, T>,
         fence: impl DmaFence,
-        direction: Direction,
+        direction: DmaDirection,
     ) -> DmaSubSliceMut<'_, T> {
         let active_range = sub_slice_mut.active_range();
         let internal_slice_ptr = sub_slice_mut.take();
@@ -607,7 +622,7 @@ impl<'a, T: immutable_from_into_bytes::ImmutableFromIntoBytes> DmaSubSliceMut<'a
             dma_sub_slice_mut.as_mut_ptr(),
             dma_sub_slice_mut.len(),
         ));
-        dma_notify::map(
+        hand_to_devices(
             dma_sub_slice_mut.as_mut_ptr(),
             dma_sub_slice_mut.len(),
             direction,
@@ -659,7 +674,7 @@ impl<'a, T: immutable_from_into_bytes::ImmutableFromIntoBytes> DmaSubSliceMut<'a
     /// this function and the caller must ensure no future operations will occur
     /// using the underlying buffer.
     pub unsafe fn take(mut self, fence: impl DmaFence) -> SubSliceMut<'a, T> {
-        dma_notify::unmap(self.as_mut_ptr(), self.len());
+        take_from_devices(self.as_mut_ptr(), self.len());
 
         // Ensure that any reads from Rust to the active range of the buffer
         // (described by `self.as_mut_ptr()` and `self.len()`) _after_ this
@@ -688,7 +703,7 @@ impl<'a, T: immutable_from_into_bytes::ImmutableFromIntoBytes> DmaSubSliceMut<'a
     /// operations operating on the buffer while this `DmaSubSliceMut` existed
     /// were read-only).
     unsafe fn take_no_acquire(mut self) -> SubSliceMut<'a, T> {
-        dma_notify::unmap(self.as_mut_ptr(), self.len());
+        take_from_devices(self.as_mut_ptr(), self.len());
 
         // Restore the original `SubSliceMut` configuration:
         //
@@ -751,7 +766,7 @@ impl<'a, T: immutable_from_into_bytes::ImmutableFromIntoBytes> DmaSubSliceMutImm
                 // it can be safely dropped without risk of concurrent
                 // modifications or incoherence.
                 unsafe {
-                    DmaSubSliceMut::new_with_direction(sub_slice_mut, fence, Direction::DeviceReads)
+                    DmaSubSliceMut::new_with_direction(sub_slice_mut, fence, DmaDirection::ToDevice)
                 },
             ),
         }
@@ -793,7 +808,7 @@ impl<'a, T: immutable_from_into_bytes::ImmutableFromIntoBytes> DmaSubSliceMutImm
         // the underlying slice must not have changed its contents:
         match self {
             DmaSubSliceMutImmut::Immutable(dma_sub_slice) => {
-                dma_notify::unmap(dma_sub_slice.as_ptr(), dma_sub_slice.len());
+                take_from_devices(dma_sub_slice.as_ptr(), dma_sub_slice.len());
                 SubSliceMutImmut::Immutable(dma_sub_slice.as_sub_slice())
             }
             DmaSubSliceMutImmut::Mutable(dma_sub_slice_mut) => SubSliceMutImmut::Mutable(
