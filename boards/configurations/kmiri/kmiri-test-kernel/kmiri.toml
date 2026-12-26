@@ -79,7 +79,7 @@ align = 0x1
 # Application memory (`_sappmem.._eappmem`). The kernel carves process
 # memory from it, and from the top of each process's memory the grant
 # pointers, the upcall queue, the process struct and the grants; it reports
-# each of those blocks (`kernel/src/object_notify.rs`).
+# each of those blocks (`kernel/src/memory_hooks.rs`).
 [[pool]]
 name = "AppMem"
 base_addr = 0x8021bd1c

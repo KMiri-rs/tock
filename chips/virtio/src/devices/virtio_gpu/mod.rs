@@ -7,8 +7,8 @@ use core::ops::Range;
 
 use kernel::ErrorCode;
 use kernel::deferred_call::{DeferredCall, DeferredCallClient};
-use kernel::dma_notify::{self, Direction};
 use kernel::hil::screen::{Screen, ScreenClient, ScreenPixelFormat, ScreenRotation};
+use kernel::memory_hooks::{self, DmaDirection};
 use kernel::platform::dma_fence::DmaFence;
 use kernel::utilities::cells::{OptionalCell, TakeCell};
 use kernel::utilities::leasable_buffer::{SubSliceMut, SubSliceMutImmut};
@@ -638,10 +638,11 @@ impl<'a, 'b, F: DmaFence> VirtIOGPU<'a, 'b, F> {
 
         let write_buffer = self.write_buffer.take().unwrap();
         // The device detached the backing: the pixels are no longer its.
-        dma_notify::unmap(
+        memory_hooks::dma_unmapped(
             write_buffer
                 .as_ptr()
-                .wrapping_add(write_buffer_subslice_range.start),
+                .wrapping_add(write_buffer_subslice_range.start)
+                .addr(),
             write_buffer_subslice_range.len(),
         );
         let mut subslice = SubSliceMut::new(write_buffer);
@@ -985,12 +986,14 @@ impl<'a, F: DmaFence> Screen<'a> for VirtIOGPU<'a, '_, F> {
         // Now, attach the user-supplied buffer to this device:
         let buffer_slice = buffer.take();
         // The device reads the pixels from the backing until it is detached.
-        dma_notify::map(
-            buffer_slice
-                .as_ptr()
-                .wrapping_add(write_buffer_subslice_range.start),
+        let pixels = buffer_slice
+            .as_ptr()
+            .wrapping_add(write_buffer_subslice_range.start);
+        memory_hooks::dma_mapped(
+            pixels.addr(),
+            pixels.cast_mut(),
             write_buffer_subslice_range.len(),
-            Direction::DeviceReads,
+            DmaDirection::ToDevice,
         );
 
         const ENTRIES: usize = 1;

@@ -17,7 +17,7 @@ use core::cell::Cell;
 use core::cmp;
 
 use kernel::ErrorCode;
-use kernel::dma_notify::{self, Direction};
+use kernel::memory_hooks::{self, DmaDirection};
 use kernel::platform::dma_fence::DmaFence;
 use kernel::utilities::cells::OptionalCell;
 use kernel::utilities::dma_slice::{DmaSubSliceMut, DmaSubSliceMutImmut};
@@ -925,10 +925,22 @@ impl<const MAX_QUEUE_SIZE: usize, F: DmaFence> Virtqueue
         // (`physical_addresses`): they are the device's for as long as the
         // queue lives. It reads the descriptors and the available ring, and
         // writes the used ring.
-        dma_notify::map(core::ptr::from_ref(self.descriptors), 1, Direction::DeviceReads);
-        dma_notify::map(core::ptr::from_ref(self.available_ring), 1, Direction::DeviceReads);
-        dma_notify::map(core::ptr::from_ref(self.used_ring), 1, Direction::DeviceWrites);
+        hand_to_device(self.descriptors, DmaDirection::ToDevice);
+        hand_to_device(self.available_ring, DmaDirection::ToDevice);
+        hand_to_device(self.used_ring, DmaDirection::FromDevice);
     }
+}
+
+/// Tells the architecture that the device may access `ring`, which it sees at the
+/// address that the kernel uses.
+fn hand_to_device<T>(ring: &T, direction: DmaDirection) {
+    let ptr = core::ptr::from_ref(ring);
+    memory_hooks::dma_mapped(
+        ptr.addr(),
+        ptr.cast_mut().cast(),
+        core::mem::size_of::<T>(),
+        direction,
+    );
 }
 
 pub trait SplitVirtqueueClient<'b> {

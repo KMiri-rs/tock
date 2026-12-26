@@ -11,8 +11,8 @@ it needs the kernel) and not how a processor does it.
 This crate is the architecture layer of Tock on those primitives, next to
 `arch/cortex-m` and `arch/riscv`:
 
-- `machine`: the primitives, one safe or `unsafe` function for each that Tock
-  uses.
+- `machine`: the primitives, and one safe or `unsafe` function for each that
+  Tock uses outside `memory_hooks`.
 - `interrupts`: the interrupt entry. It only records what happened; the kernel
   loop does the work, as on the other architectures.
 - `syscall`: `UserspaceKernelBoundary`. A process is a list of steps in the
@@ -21,6 +21,9 @@ This crate is the architecture layer of Tock on those primitives, next to
 - `mpu`: memory protection as a table of regions. Each access that a step
   makes is looked up in it. The kernel's own accesses to process memory are
   not: they are ordinary Rust, which KMiri checks itself.
+- `memory_hooks`: the hooks that the kernel calls where it hands out memory of
+  a process and where it hands memory to devices (`kernel/src/memory_hooks.rs`).
+  KMiri checks the accesses to that memory by them.
 - `thread_id`, `dma_fence`: the other traits that the kernel asks of an
   architecture.
 
