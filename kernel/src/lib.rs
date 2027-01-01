@@ -174,7 +174,6 @@ pub mod grant;
 pub mod hil;
 pub mod introspection;
 pub mod ipc;
-pub mod memory_hooks;
 pub mod platform;
 pub mod process;
 pub mod process_checker;

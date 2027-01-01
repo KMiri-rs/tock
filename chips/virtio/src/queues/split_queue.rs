@@ -17,7 +17,6 @@ use core::cell::Cell;
 use core::cmp;
 
 use kernel::ErrorCode;
-use kernel::memory_hooks::{self, DmaDirection};
 use kernel::platform::dma_fence::DmaFence;
 use kernel::utilities::cells::OptionalCell;
 use kernel::utilities::dma_slice::{DmaSubSliceMut, DmaSubSliceMutImmut};
@@ -925,22 +924,33 @@ impl<const MAX_QUEUE_SIZE: usize, F: DmaFence> Virtqueue
         // (`physical_addresses`): they are the device's for as long as the
         // queue lives. It reads the descriptors and the available ring, and
         // writes the used ring.
-        hand_to_device(self.descriptors, DmaDirection::ToDevice);
-        hand_to_device(self.available_ring, DmaDirection::ToDevice);
-        hand_to_device(self.used_ring, DmaDirection::FromDevice);
-    }
-}
+        #[cfg(all(miri, target_os = "none"))]
+        {
+            use core::mem::size_of_val;
+            use core::ptr::from_ref;
+            use kernel::utilities::dma_slice::{DmaDirection, kern_miri_dma_map};
 
-/// Tells the architecture that the device may access `ring`, which it sees at the
-/// address that the kernel uses.
-fn hand_to_device<T>(ring: &T, direction: DmaDirection) {
-    let ptr = core::ptr::from_ref(ring);
-    memory_hooks::dma_mapped(
-        ptr.addr(),
-        ptr.cast_mut().cast(),
-        core::mem::size_of::<T>(),
-        direction,
-    );
+            for (ptr, len, direction) in [
+                (
+                    from_ref(self.descriptors).cast::<u8>(),
+                    size_of_val(self.descriptors),
+                    DmaDirection::ToDevice,
+                ),
+                (
+                    from_ref(self.available_ring).cast(),
+                    size_of_val(self.available_ring),
+                    DmaDirection::ToDevice,
+                ),
+                (
+                    from_ref(self.used_ring).cast(),
+                    size_of_val(self.used_ring),
+                    DmaDirection::FromDevice,
+                ),
+            ] {
+                kern_miri_dma_map(ptr.addr(), ptr.cast_mut(), len, direction as usize);
+            }
+        }
+    }
 }
 
 pub trait SplitVirtqueueClient<'b> {
