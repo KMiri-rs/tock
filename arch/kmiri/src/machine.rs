@@ -39,10 +39,6 @@ primitives! {
     fn kern_miri_timer_set(deadline: u64);
     fn kern_miri_power_off(code: u32) -> !;
     fn kern_miri_user_step(ctx: usize, pos: *mut UserPosition, why: *mut UserEntry);
-    fn kern_miri_object_born(ptr: *mut u8, size: usize, align: usize) -> *mut u8;
-    fn kern_miri_object_died(ptr: *mut u8, size: usize, align: usize) -> *mut u8;
-    fn kern_miri_dma_map(daddr: usize, ptr: *mut u8, len: usize, dir: usize);
-    fn kern_miri_dma_unmap(daddr: usize, len: usize);
 }
 
 /// The CPU that runs this.

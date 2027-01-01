@@ -22,7 +22,6 @@ use crate::debug;
 use crate::errorcode::ErrorCode;
 use crate::init_uninit_struct;
 use crate::kernel::Kernel;
-use crate::memory_hooks;
 use crate::platform::chip::Chip;
 use crate::platform::mpu::{self, MPU};
 use crate::process::ProcessBinary;
@@ -43,6 +42,17 @@ use crate::utilities::capability_ptr::{CapabilityPtr, CapabilityPtrPermissions};
 use crate::utilities::cells::{MapCell, NumericCellExt, OptionalCell};
 
 use tock_tbf::types::CommandPermissions;
+
+// Only a bare-metal Miri target provides these primitives. The architecture
+// crate depends on the kernel, so this crate declares the symbols it needs.
+// The signatures match KMiri. Callers must use the returned object pointer
+// and end each grant before its storage is reused. Custom grants are not
+// registered.
+#[cfg(all(miri, target_os = "none"))]
+unsafe extern "Rust" {
+    fn kern_miri_object_born(ptr: *mut u8, size: usize, align: usize) -> *mut u8;
+    fn kern_miri_object_died(ptr: *mut u8, size: usize, align: usize) -> *mut u8;
+}
 
 /// Gets a mutable (unique) reference to the contained value.
 ///
@@ -828,8 +838,13 @@ impl<C: Chip, D: 'static + ProcessStandardDebug> Process for ProcessStandard<'_,
         // setting all `grant_ptr`s to NULL.
         self.grant_pointers.map(|grant_pointers| {
             for grant_entry in grant_pointers.iter_mut() {
+                #[cfg(all(miri, target_os = "none"))]
                 if !grant_entry.grant_ptr.is_null() {
-                    memory_hooks::object_freed(grant_entry.grant_ptr.map_addr(|a| a & !0x1), None);
+                    // Remove the in-use bit.
+                    let ptr = grant_entry.grant_ptr.map_addr(|a| a & !0x1);
+                    // SAFETY: The process has stopped using this grant. The
+                    // layout is not recorded, so it is reported as unknown.
+                    unsafe { kern_miri_object_died(ptr, usize::MAX, usize::MAX) };
                 }
                 grant_entry.driver_num = 0;
                 grant_entry.grant_ptr = ptr::null_mut();
@@ -1278,7 +1293,10 @@ impl<C: Chip, D: 'static + ProcessStandardDebug> Process for ProcessStandard<'_,
         // Use the shared grant allocator function to actually allocate memory.
         // Returns `None` if the allocation cannot be created.
         if let Some(grant_ptr) = self.allocate_in_grant_region_internal(size, align) {
-            let grant_ptr = memory_hooks::object_allocated(grant_ptr.as_ptr(), size, align);
+            let grant_ptr = grant_ptr.as_ptr();
+            // SAFETY: The allocator just reserved this aligned range for the grant.
+            #[cfg(all(miri, target_os = "none"))]
+            let grant_ptr = unsafe { kern_miri_object_born(grant_ptr, size, align) };
             // Update the grant pointer to the address of the new allocation.
             self.grant_pointers.map_or(Err(()), |grant_pointers| {
                 // Implement `grant_pointers[grant_num] = grant_ptr` without a
@@ -2146,13 +2164,19 @@ impl<C: 'static + Chip, D: 'static + ProcessStandardDebug> ProcessStandard<'_, C
         //
         // Where we calculated the updated kernel_memory_break is where the
         // `GrantPointerEntry`s start.
-        let grant_pointers_memory_location: *mut MaybeUninit<GrantPointerEntry> =
-            memory_hooks::object_allocated(
-                kernel_memory_break,
+        let grant_pointers_memory_location = kernel_memory_break;
+        // SAFETY: The aligned table fits in the reserved region. Keep the allocation
+        // cursor separate from the returned object pointer.
+        #[cfg(all(miri, target_os = "none"))]
+        let grant_pointers_memory_location = unsafe {
+            kern_miri_object_born(
+                grant_pointers_memory_location,
                 grant_ptrs_size,
                 Self::GRANT_POINTERS_ALIGNMENT,
             )
-            .cast();
+        };
+        let grant_pointers_memory_location: *mut MaybeUninit<GrantPointerEntry> =
+            grant_pointers_memory_location.cast();
         // Get a reference to the slice of `GrantPointerEntry`s.
         //
         // SAFETY: This is safe, as `grant_pointers_memory_location` is aligned to a
@@ -2185,12 +2209,13 @@ impl<C: 'static + Chip, D: 'static + ProcessStandardDebug> ProcessStandard<'_, C
 
         // Set up ring buffer for upcalls to the process. The memory is uninitialized here,
         // so we cast to MaybeUninit<Task> which accurately represents that state.
-        let upcall_buf: *mut core::mem::MaybeUninit<Task> = memory_hooks::object_allocated(
-            kernel_memory_break,
-            Self::CALLBACKS_SIZE,
-            Self::CALLBACKS_ALIGNMENT,
-        )
-        .cast();
+        let upcall_buf = kernel_memory_break;
+        // SAFETY: The queue occupies the aligned space reserved above.
+        #[cfg(all(miri, target_os = "none"))]
+        let upcall_buf = unsafe {
+            kern_miri_object_born(upcall_buf, Self::CALLBACKS_SIZE, Self::CALLBACKS_ALIGNMENT)
+        };
+        let upcall_buf: *mut core::mem::MaybeUninit<Task> = upcall_buf.cast();
 
         // Get a reference `&mut [Task; Self:CALLBACK_LEN]`
         //
@@ -2219,13 +2244,18 @@ impl<C: 'static + Chip, D: 'static + ProcessStandardDebug> ProcessStandard<'_, C
 
         // Create a pointer to where the `ProcessStandard` struct will go in the
         // app grant region.
-        let process_struct_memory_location: *mut MaybeUninit<ProcessStandard<'static, C, D>> =
-            memory_hooks::object_allocated(
-                kernel_memory_break,
+        let process_struct_memory_location = kernel_memory_break;
+        // SAFETY: The aligned range holds one uninitialized process struct.
+        #[cfg(all(miri, target_os = "none"))]
+        let process_struct_memory_location = unsafe {
+            kern_miri_object_born(
+                process_struct_memory_location,
                 Self::PROCESS_STRUCT_SIZE,
                 Self::PROCESS_STRUCT_ALIGNMENT,
             )
-            .cast();
+        };
+        let process_struct_memory_location: *mut MaybeUninit<ProcessStandard<'static, C, D>> =
+            process_struct_memory_location.cast();
         // Get a reference to the uninitialized `ProcessStandard` object.
         //
         // Note, this requires every field be explicitly initialized, as we are

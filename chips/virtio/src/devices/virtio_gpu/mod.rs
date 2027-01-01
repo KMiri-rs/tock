@@ -8,7 +8,6 @@ use core::ops::Range;
 use kernel::ErrorCode;
 use kernel::deferred_call::{DeferredCall, DeferredCallClient};
 use kernel::hil::screen::{Screen, ScreenClient, ScreenPixelFormat, ScreenRotation};
-use kernel::memory_hooks::{self, DmaDirection};
 use kernel::platform::dma_fence::DmaFence;
 use kernel::utilities::cells::{OptionalCell, TakeCell};
 use kernel::utilities::leasable_buffer::{SubSliceMut, SubSliceMutImmut};
@@ -638,7 +637,8 @@ impl<'a, 'b, F: DmaFence> VirtIOGPU<'a, 'b, F> {
 
         let write_buffer = self.write_buffer.take().unwrap();
         // The device detached the backing: the pixels are no longer its.
-        memory_hooks::dma_unmapped(
+        #[cfg(all(miri, target_os = "none"))]
+        kernel::utilities::dma_slice::kern_miri_dma_unmap(
             write_buffer
                 .as_ptr()
                 .wrapping_add(write_buffer_subslice_range.start)
@@ -986,15 +986,20 @@ impl<'a, F: DmaFence> Screen<'a> for VirtIOGPU<'a, '_, F> {
         // Now, attach the user-supplied buffer to this device:
         let buffer_slice = buffer.take();
         // The device reads the pixels from the backing until it is detached.
-        let pixels = buffer_slice
-            .as_ptr()
-            .wrapping_add(write_buffer_subslice_range.start);
-        memory_hooks::dma_mapped(
-            pixels.addr(),
-            pixels.cast_mut(),
-            write_buffer_subslice_range.len(),
-            DmaDirection::ToDevice,
-        );
+        #[cfg(all(miri, target_os = "none"))]
+        {
+            use kernel::utilities::dma_slice::{DmaDirection, kern_miri_dma_map};
+
+            let pixels = buffer_slice
+                .as_ptr()
+                .wrapping_add(write_buffer_subslice_range.start);
+            kern_miri_dma_map(
+                pixels.addr(),
+                pixels.cast_mut(),
+                write_buffer_subslice_range.len(),
+                DmaDirection::ToDevice as usize,
+            );
+        }
 
         const ENTRIES: usize = 1;
         let cmd_resource_attach_backing_req: ResourceAttachBackingReq<{ ENTRIES }> =
